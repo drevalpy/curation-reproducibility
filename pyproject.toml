@@ -64,7 +64,7 @@ markers = [
 exclude-newer = "3 weeks"
 
 [tool.uv.sources]
-drevalpy = { git = "https://github.com/daisybio/drevalpy.git", rev = "b9aefaf28cc76ba7eb2e330c6e83ac5611b4434c" }
+drevalpy = { git = "https://github.com/daisybio/drevalpy.git", rev = "68a46d4dbcbda73db288fb6a3dd347ab208f8a45" }
 
 [tool.ruff]
 target-version = "py312"

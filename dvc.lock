@@ -2675,7 +2675,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -3942,7 +3942,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -3988,7 +3988,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -4034,7 +4034,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -4080,7 +4080,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -4126,7 +4126,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -4818,7 +4818,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -5425,7 +5425,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
@@ -5814,7 +5814,7 @@ stages:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 86a699e7a78baab4497b47a4b8df971eb93a1c67
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
           min_concentrations: 4
       config/sources.yaml:
