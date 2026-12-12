@@ -21,7 +21,9 @@ for one cell-line pool (``PR500`` / ``PR300``; 20Q2 screens 96 cell lines in bot
 The pool comes from the 20Q2 row names (``PR500_ACH-000007``); 19Q4 names only the
 cell line, and only its MTS plate names carry its single pool, which then applies
 to all its plates. The three replicate plates of a compound plate are technical
-replicates.
+replicates. The screen is the ``screen_id``, the culture the compound plate and pool, and the
+plate the detection plate. Every well is read out with the PRISM assay after 120 h from 1,250
+seeded cells (Corsello et al. 2020, Nature Cancer).
 
 Identifiers stay native: ``depmap_id`` for cell lines and ``broad_id`` for
 drugs. Resolution to Cellosaurus accessions and PubChem CIDs happens in
@@ -48,12 +50,25 @@ DRUG_COLUMN = "broad_id"
 #: Cell-line pool of a measurement, e.g. ``PR500``.
 POOL_COLUMN = "pool"
 
+#: Derived assay conditions, constant for the screen (Corsello et al. 2020, Nature Cancer).
+ASSAY_COLUMN = "assay_name"
+DURATION_COLUMN = "duration_hours"
+DENSITY_COLUMN = "cells_seeded"
+_ASSAY = "PRISM"
+_DURATION_H = 120.0
+_SEEDING_DENSITY = 1250.0
+
 SPEC = SeriesSpec(
     sample=SAMPLE_COLUMN,
     drug=DRUG_COLUMN,
     key=("detection_plate", POOL_COLUMN),
-    experiment=("compound_plate", POOL_COLUMN),
-    metadata=("screen_id", "detection_plate", "compound_plate", "well", POOL_COLUMN),
+    screen=("screen_id",),
+    culture=("compound_plate", POOL_COLUMN),
+    plate=("detection_plate",),
+    assay=ASSAY_COLUMN,
+    duration_h=DURATION_COLUMN,
+    seeding_density=DENSITY_COLUMN,
+    metadata=("compound_plate", "well", POOL_COLUMN),
     position="well",
 )
 
@@ -127,6 +142,9 @@ def prepare_prism(raw_dir: UPath) -> Wells:
 
     long = _stack(lfc, treatment_info.set_index("column_name").loc[lfc.columns], cell_info)
     long["intensity"] = np.power(2.0, long.pop("logfold_change")).clip(0, None)
+    long[ASSAY_COLUMN] = _ASSAY
+    long[DURATION_COLUMN] = _DURATION_H
+    long[DENSITY_COLUMN] = _SEEDING_DENSITY
 
     logger.info(
         "Prepared %d PRISM measurements: %d cell lines, %d drugs",

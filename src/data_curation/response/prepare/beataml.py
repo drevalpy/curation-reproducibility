@@ -12,7 +12,9 @@ the intensity scale consistent across datasets.
 One series is one inhibitor's dose series in one run, panel, plate and native
 replicate. Series of the same run and specimen (``dbgap_dnaseq_sample``,
 ``dbgap_rnaseq_sample``) are technical replicates; another run or specimen of the
-same patient is a biological replicate.
+same patient is a biological replicate. The culture is that run and specimen, the plate the run, panel and plate number.
+Every well is read out with the MTS assay after 72 h from 10,000 seeded cells (Tyner et al. 2018,
+Nature). The table has no screen and no date; ``time_of_read`` stays metadata.
 """
 
 import logging
@@ -32,11 +34,23 @@ DRUG_COLUMN = "inhibitor"
 #: The raw ``replicate`` column, renamed so it cannot be mistaken for the fitted replicate index.
 NATIVE_REPLICATE_COLUMN = "replicate_native"
 
+#: Derived assay conditions, constant for the screen (Tyner et al. 2018, Nature).
+ASSAY_COLUMN = "assay_name"
+DURATION_COLUMN = "duration_hours"
+DENSITY_COLUMN = "cells_seeded"
+_ASSAY = "MTS"
+_DURATION_H = 72.0
+_SEEDING_DENSITY = 10000.0
+
 SPEC = SeriesSpec(
     sample=SAMPLE_COLUMN,
     drug=DRUG_COLUMN,
     key=("run_index", "inhibitor_panel", "plate_num", NATIVE_REPLICATE_COLUMN),
-    experiment=("run_index", "dbgap_dnaseq_sample", "dbgap_rnaseq_sample"),
+    culture=("run_index", "dbgap_dnaseq_sample", "dbgap_rnaseq_sample"),
+    plate=("run_index", "inhibitor_panel", "plate_num"),
+    assay=ASSAY_COLUMN,
+    duration_h=DURATION_COLUMN,
+    seeding_density=DENSITY_COLUMN,
     metadata=("run_index", "inhibitor_panel", "plate_num", "time_of_read", NATIVE_REPLICATE_COLUMN),
 )
 
@@ -60,4 +74,7 @@ def prepare_beataml(raw_dir: UPath) -> Wells:
 
     df["intensity"] = (df["normalized_viability"] / _PERCENT_SCALE).clip(0, None)
     df["concentration"] = df["well_concentration"]
+    df[ASSAY_COLUMN] = _ASSAY
+    df[DURATION_COLUMN] = _DURATION_H
+    df[DENSITY_COLUMN] = _SEEDING_DENSITY
     return Wells(df[SPEC.columns], SPEC)

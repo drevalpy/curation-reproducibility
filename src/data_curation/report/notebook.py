@@ -179,7 +179,9 @@ def _(mo, overview, snapshots, summary):
             mo.md(f"""
     ## Replicate fits
 
-    `response.uns["replicate_fits"]` holds one curve fit per replicate dose series.
+    `response.uns["replicate_fits"]` holds one curve fit per replicate dose series,
+    with its hierarchy (`culture`, `screen`, `plate`, `date`), its assay conditions and
+    `in_pooled_fit`, which says whether the series entered the pooled fit of its pair.
     A (sample, drug) pair counts as replicated when at least two of its series were
     fitted; `pair_share` is relative to the measured pairs. {_note}
     """),
@@ -190,9 +192,9 @@ def _(mo, overview, snapshots, summary):
             ),
             mo.md("""
     Each replicated pair's fitted series are grouped into biological replicates
-    (`biological_replicate`: one independently seeded experiment each) and the
+    (`biological_replicate`: one independently seeded `culture` each) and the
     technical replicates within them (`technical_replicate`: parallel plates or wells
-    of one experiment). `biological_pairs` have two or more biological replicates,
+    of one culture). `biological_pairs` have two or more biological replicates,
     `technical_only_pairs` only one; the medians are per replicated pair and per
     biological replicate.
     """),

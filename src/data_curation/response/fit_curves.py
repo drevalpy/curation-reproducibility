@@ -36,7 +36,7 @@ def main(dataset: str) -> None:
     """Fit every curve of a dataset and write the native-keyed AnnData."""
     execution = processing_config("execution")
     options = FitOptions(
-        min_doses=int(processing_config("replicates")["min_doses"]),
+        min_concentrations=int(processing_config("replicates")["min_concentrations"]),
         fit_speed=str(processing_config("curvecurator")["fit_speed"]),
         max_chunk_size=int(execution["max_curves_per_job"]),
     )

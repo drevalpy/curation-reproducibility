@@ -41,7 +41,8 @@ def _curves(
     *,
     signal_quality: list[list[float]] | None = None,
 ) -> ad.AnnData:
-    layers = {}
+    # ``min_concentration`` is what marks curves fitted by the current drevalpy/curate.
+    layers = {"min_concentration": np.full((len(obs_names), len(var_names)), 0.001, dtype=np.float32)}
     if signal_quality is not None:
         layers["signal_quality"] = np.array(signal_quality, dtype=np.float32)
     return ad.AnnData(
@@ -91,6 +92,14 @@ class TestAxisRename:
         curves = _curves(["SIDM00001"], ["1001"], [[6.5]])
         result = harmonize(curves, fmt="gdsc", model_list_path=raw_dir / "model_list.csv", drug_mapping=DRUG_MAPPING)
         assert result.uns["x_column"] == CURVES_X_COLUMN
+
+
+class TestStaleFit:
+    def test_curves_from_an_older_fit_are_rejected(self, raw_dir: UPath) -> None:
+        curves = _curves(["SIDM00001"], ["1001"], [[6.5]])
+        del curves.layers["min_concentration"]
+        with pytest.raises(CurationError, match=r"older drevalpy/curate.*fit_curves@<dataset>"):
+            harmonize(curves, fmt="gdsc", model_list_path=raw_dir / "model_list.csv", drug_mapping=DRUG_MAPPING)
 
 
 class TestUseAsX:

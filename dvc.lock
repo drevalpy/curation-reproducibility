@@ -134,8 +134,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -162,8 +162,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -222,8 +222,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -250,8 +250,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -532,8 +532,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/GDSC1.h5ad
       hash: md5
-      md5: 9b87fca39e59a0d4af61930a71072a0b
-      size: 116936090
+      md5: f2c6424b588506486e74ee04ae1069dc
+      size: 160052446
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
       md5: 5f89c4450f36b5fc56ae9ca8bf07b1db
@@ -572,17 +572,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/GDSC1.h5mu
       hash: md5
-      md5: 46c525dfb2cf6f714794ed55121814a0
-      size: 215736913
+      md5: 20624d7ff6546214811144c9ee5eeed2
+      size: 238518938
   process_cnv@GDSC2:
     cmd: uv run data-curation omics process cnv GDSC2
     deps:
@@ -831,8 +831,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/GDSC2.h5ad
       hash: md5
-      md5: 6fe4e58c412aec49c88d0b21c49fb926
-      size: 114121649
+      md5: 1286309aec4445e0550f7cf2500c5a89
+      size: 154170809
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
       md5: 5f89c4450f36b5fc56ae9ca8bf07b1db
@@ -871,17 +871,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/GDSC2.h5mu
       hash: md5
-      md5: b84c6270e35b818633dd2a458bc85785
-      size: 210450347
+      md5: d815db99c0149f99f67cb5728d1ad24c
+      size: 231520626
   download_response@CTRPv1:
     cmd: uv run data-curation response download CTRPv1
     deps:
@@ -1000,8 +1000,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -1028,8 +1028,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -1079,8 +1079,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -1107,8 +1107,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -1382,8 +1382,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/CTRPv1.h5ad
       hash: md5
-      md5: 72fa596268d33f905c2dc0193a567d86
-      size: 15159962
+      md5: ccb850e0bf2c6b55816206637fc62532
+      size: 23603408
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
       md5: 5f89c4450f36b5fc56ae9ca8bf07b1db
@@ -1422,17 +1422,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/CTRPv1.h5mu
       hash: md5
-      md5: fb6943735de0efef1cac04b76b78e92c
-      size: 65662937
+      md5: 14619168375b3f0f43699200e0d05f76
+      size: 69702568
   process_transcriptomics@CTRPv2:
     cmd: uv run data-curation omics process transcriptomics CTRPv2
     deps:
@@ -1681,8 +1681,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/CTRPv2.h5ad
       hash: md5
-      md5: 02a23576f455170a6d85d521764988db
-      size: 150274070
+      md5: 772bfd067a29c66273facde7f7965057
+      size: 218850892
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
       md5: 5f89c4450f36b5fc56ae9ca8bf07b1db
@@ -1721,17 +1721,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/CTRPv2.h5mu
       hash: md5
-      md5: a9362dfff35df3122ea41a998cea441b
-      size: 261388303
+      md5: c6c10a1be2d1ab930582e721ec2f6b40
+      size: 298364722
   download_cellosaurus:
     cmd: uv run data-curation cell-lines download-cellosaurus
     deps:
@@ -1983,8 +1983,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -2011,8 +2011,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -2064,8 +2064,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -2092,8 +2092,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -2134,8 +2134,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/BeatAML2.h5ad
       hash: md5
-      md5: 5cafc596d21643a504404036f82c3566
-      size: 19819634
+      md5: 90af4b91a0fb54785215e1692b46731f
+      size: 29965721
     - path: data/06_samples/metadata/BeatAML2.parquet
       hash: md5
       md5: 5f80f2e5a6a53a6e3308373321c0ffe3
@@ -2174,17 +2174,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/BeatAML2.h5mu
       hash: md5
-      md5: 8cac078e78c7a34223061bf08abfb4b7
-      size: 71073719
+      md5: 84393277ed3de5cd7621205f4de61c6a
+      size: 75661673
   assemble_mudata_rna_only@PDX_Bruna:
     cmd: uv run data-curation assembly mudata PDX_Bruna
     deps:
@@ -2198,8 +2198,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/PDX_Bruna.h5ad
       hash: md5
-      md5: b127f08be0e5890b54cd6734a663bd96
-      size: 1270450
+      md5: efcb961c64b4d50515aa889949d94bdd
+      size: 1877716
     - path: data/06_samples/metadata/PDX_Bruna.parquet
       hash: md5
       md5: 019ac1c7274a3681d5699e1211a96dbd
@@ -2238,17 +2238,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/PDX_Bruna.h5mu
       hash: md5
-      md5: 45d473641afa16435db006d291e0bf28
-      size: 4349028
+      md5: 1d3cca2fcee7f57aed93c1798e63de3d
+      size: 4746645
   download_drug_ontology:
     cmd: uv run data-curation drugs download-ontology
     deps:
@@ -2390,11 +2390,11 @@ stages:
     deps:
     - path: data/07_assembled/CTRPv2.h5mu
       hash: md5
-      md5: a9362dfff35df3122ea41a998cea441b
-      size: 261388303
+      md5: c6c10a1be2d1ab930582e721ec2f6b40
+      size: 298364722
     - path: data/07_assembled/toy_gene_lists.json
       hash: md5
-      md5: 4ba836950d75d02bf4089b715afa2ecb
+      md5: 096298b7362d7898c5aa96396e98c725
       size: 2992
     - path: src/data_curation/assembly/record_toy_gene_lists.py
       hash: md5
@@ -2406,8 +2406,8 @@ stages:
       size: 6407
     - path: src/data_curation/assembly/toy_selection.py
       hash: md5
-      md5: 2c66f5e64b520526e89a865714248312
-      size: 10304
+      md5: 5a13fdc82df7060997f2e2f793850d3b
+      size: 11068
     - path: src/data_curation/assembly/write.py
       hash: md5
       md5: 7ef54f55e6c60e79986b4df644c148b2
@@ -2426,8 +2426,8 @@ stages:
       size: 6652
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/processing.yaml:
         toy:
@@ -2440,8 +2440,8 @@ stages:
     outs:
     - path: data/07_assembled/TOYv1.h5mu
       hash: md5
-      md5: 041e89760716885ca7094df3768fe4b0
-      size: 4062718
+      md5: 9c7baeb02ed21777cbd807bff10162af
+      size: 4217317
   process_cell_line_meta_rna_only@PDX_Bruna:
     cmd: uv run data-curation cell-lines process-meta PDX_Bruna
     deps:
@@ -2578,44 +2578,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -2637,15 +2637,15 @@ stages:
     outs:
     - path: data/04_response/wells/PDX_Bruna.parquet
       hash: md5
-      md5: 7b18e22c1c93dcbf73a4a9892678862e
-      size: 357482
+      md5: 37e1f99b09b94c4f00b12d74cc60acec
+      size: 358882
   fit_curves@PDX_Bruna:
     cmd: uv run data-curation response fit-curves PDX_Bruna
     deps:
     - path: data/04_response/wells/PDX_Bruna.parquet
       hash: md5
-      md5: 7b18e22c1c93dcbf73a4a9892678862e
-      size: 357482
+      md5: 37e1f99b09b94c4f00b12d74cc60acec
+      size: 358882
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -2660,31 +2660,31 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.PDX_Bruna.response.normalize: false
     outs:
     - path: data/04_response/curves/PDX_Bruna.h5ad
       hash: md5
-      md5: 767fa1ec68b25a8132875e3651c95ed7
-      size: 1234458
+      md5: bc8306bd1c346d8298fe11d6ca9ae684
+      size: 1840100
   harmonize_response@PDX_Bruna:
     cmd: uv run data-curation response harmonize PDX_Bruna
     deps:
@@ -2712,8 +2712,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/PDX_Bruna.h5ad
       hash: md5
-      md5: 767fa1ec68b25a8132875e3651c95ed7
-      size: 1234458
+      md5: bc8306bd1c346d8298fe11d6ca9ae684
+      size: 1840100
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -2744,8 +2744,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -2764,20 +2764,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.PDX_Bruna.response:
@@ -2795,8 +2795,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/PDX_Bruna.h5ad
       hash: md5
-      md5: b127f08be0e5890b54cd6734a663bd96
-      size: 1270450
+      md5: efcb961c64b4d50515aa889949d94bdd
+      size: 1877716
   download_response@CCLE:
     cmd: uv run data-curation response download CCLE
     deps:
@@ -2869,8 +2869,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -2897,8 +2897,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -3047,8 +3047,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -3155,8 +3155,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -3397,44 +3397,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -3463,8 +3463,8 @@ stages:
     outs:
     - path: data/04_response/wells/GDSC1.parquet
       hash: md5
-      md5: d034e3db2dcf3c2bd91f064f71f64c2e
-      size: 39023526
+      md5: 1448faba708b4d5c26475736f2f85f8b
+      size: 39566377
   prepare_viability@CTRPv2:
     cmd: uv run data-curation response prepare-viability CTRPv2
     deps:
@@ -3491,44 +3491,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -3550,8 +3550,8 @@ stages:
     outs:
     - path: data/04_response/wells/CTRPv2.parquet
       hash: md5
-      md5: 6fc48f8ebd5d9d1975acf9f2ca0287ce
-      size: 92473036
+      md5: 4a53e29b76e1b7deeb8899f566dad2a2
+      size: 93310483
   prepare_viability@GDSC2:
     cmd: uv run data-curation response prepare-viability GDSC2
     deps:
@@ -3578,44 +3578,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -3644,8 +3644,8 @@ stages:
     outs:
     - path: data/04_response/wells/GDSC2.parquet
       hash: md5
-      md5: 46f267c4d95f3e913ac52d29a7aca17a
-      size: 35799314
+      md5: 265ab64c0ce486fcc4a5e4ffe700cb2a
+      size: 36052860
   prepare_viability@BeatAML2:
     cmd: uv run data-curation response prepare-viability BeatAML2
     deps:
@@ -3672,44 +3672,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -3733,8 +3733,8 @@ stages:
     outs:
     - path: data/04_response/wells/BeatAML2.parquet
       hash: md5
-      md5: d54747d6493c48b38c2334594cf37a15
-      size: 3959486
+      md5: cb2d1f4bdb166ea2f82085b1c7c1f83d
+      size: 4145872
   prepare_viability@CTRPv1:
     cmd: uv run data-curation response prepare-viability CTRPv1
     deps:
@@ -3761,44 +3761,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -3818,8 +3818,8 @@ stages:
     outs:
     - path: data/04_response/wells/CTRPv1.parquet
       hash: md5
-      md5: 46c90fdbf0baff3665b2fec1ddb5f1d3
-      size: 4573174
+      md5: 61c4f68e28cc57490a4c1858a99eb728
+      size: 4578211
   prepare_viability@CCLE:
     cmd: uv run data-curation response prepare-viability CCLE
     deps:
@@ -3846,44 +3846,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -3927,38 +3927,38 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.CCLE.response.normalize: false
     outs:
     - path: data/04_response/curves/CCLE.h5ad
       hash: md5
-      md5: 4d177f12af89f912504f56d102319dc2
-      size: 2589184
+      md5: 232fdcda90e98e2542bc26f2a3a29939
+      size: 3967580
   fit_curves@BeatAML2:
     cmd: uv run data-curation response fit-curves BeatAML2
     deps:
     - path: data/04_response/wells/BeatAML2.parquet
       hash: md5
-      md5: d54747d6493c48b38c2334594cf37a15
-      size: 3959486
+      md5: cb2d1f4bdb166ea2f82085b1c7c1f83d
+      size: 4145872
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -3973,38 +3973,38 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.BeatAML2.response.normalize: true
     outs:
     - path: data/04_response/curves/BeatAML2.h5ad
       hash: md5
-      md5: 0531964aacaacd2d43f1ef7798b36e72
-      size: 19017778
+      md5: ed33c4058dc7585ef3105428687a08ee
+      size: 29163873
   fit_curves@CTRPv1:
     cmd: uv run data-curation response fit-curves CTRPv1
     deps:
     - path: data/04_response/wells/CTRPv1.parquet
       hash: md5
-      md5: 46c90fdbf0baff3665b2fec1ddb5f1d3
-      size: 4573174
+      md5: 61c4f68e28cc57490a4c1858a99eb728
+      size: 4578211
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -4019,38 +4019,38 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.CTRPv1.response.normalize: false
     outs:
     - path: data/04_response/curves/CTRPv1.h5ad
       hash: md5
-      md5: 957479c1422848d959f47f3eb80a4a74
-      size: 15088082
+      md5: 44669328876be0933551e9411a64f94b
+      size: 23532000
   fit_curves@CTRPv2:
     cmd: uv run data-curation response fit-curves CTRPv2
     deps:
     - path: data/04_response/wells/CTRPv2.parquet
       hash: md5
-      md5: 6fc48f8ebd5d9d1975acf9f2ca0287ce
-      size: 92473036
+      md5: 4a53e29b76e1b7deeb8899f566dad2a2
+      size: 93310483
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -4065,38 +4065,38 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.CTRPv2.response.normalize: false
     outs:
     - path: data/04_response/curves/CTRPv2.h5ad
       hash: md5
-      md5: 225e7d728f9a828b4d0117890ec32499
-      size: 150450094
+      md5: 3617b6ca3108075422cf8087af9b422c
+      size: 219169900
   fit_curves@GDSC1:
     cmd: uv run data-curation response fit-curves GDSC1
     deps:
     - path: data/04_response/wells/GDSC1.parquet
       hash: md5
-      md5: d034e3db2dcf3c2bd91f064f71f64c2e
-      size: 39023526
+      md5: 1448faba708b4d5c26475736f2f85f8b
+      size: 39566377
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -4111,31 +4111,31 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.GDSC1.response.normalize: false
     outs:
     - path: data/04_response/curves/GDSC1.h5ad
       hash: md5
-      md5: b7792467dfbed1f8cee0316d92e4f4da
-      size: 116150446
+      md5: 793d673c4c2a8ac146e4034aab3f7eb1
+      size: 160773914
   harmonize_response@BeatAML2:
     cmd: uv run data-curation response harmonize BeatAML2
     deps:
@@ -4163,8 +4163,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/BeatAML2.h5ad
       hash: md5
-      md5: 0531964aacaacd2d43f1ef7798b36e72
-      size: 19017778
+      md5: ed33c4058dc7585ef3105428687a08ee
+      size: 29163873
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -4195,8 +4195,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -4215,20 +4215,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.BeatAML2.response:
@@ -4248,8 +4248,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/BeatAML2.h5ad
       hash: md5
-      md5: 5cafc596d21643a504404036f82c3566
-      size: 19819634
+      md5: 90af4b91a0fb54785215e1692b46731f
+      size: 29965721
   harmonize_response@CCLE:
     cmd: uv run data-curation response harmonize CCLE
     deps:
@@ -4277,8 +4277,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/CCLE.h5ad
       hash: md5
-      md5: 4d177f12af89f912504f56d102319dc2
-      size: 2589184
+      md5: 232fdcda90e98e2542bc26f2a3a29939
+      size: 3967580
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -4309,8 +4309,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -4329,20 +4329,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.CCLE.response:
@@ -4359,8 +4359,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/CCLE.h5ad
       hash: md5
-      md5: 094cccf9de33387fd14ef0857c5b9e3e
-      size: 2737256
+      md5: b5cecba162d5de9d36629b2e2cdde3aa
+      size: 4118308
   assemble_mudata@CCLE:
     cmd: uv run data-curation assembly mudata CCLE
     deps:
@@ -4390,8 +4390,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/CCLE.h5ad
       hash: md5
-      md5: 094cccf9de33387fd14ef0857c5b9e3e
-      size: 2737256
+      md5: b5cecba162d5de9d36629b2e2cdde3aa
+      size: 4118308
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
       md5: 5f89c4450f36b5fc56ae9ca8bf07b1db
@@ -4430,17 +4430,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/CCLE.h5mu
       hash: md5
-      md5: 11fa6a4e04083d9f869f2d6603259d4c
-      size: 108064324
+      md5: 16e4605483489ec9072cfc9f854b2e59
+      size: 108877001
   harmonize_response@CTRPv1:
     cmd: uv run data-curation response harmonize CTRPv1
     deps:
@@ -4468,8 +4468,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/CTRPv1.h5ad
       hash: md5
-      md5: 957479c1422848d959f47f3eb80a4a74
-      size: 15088082
+      md5: 44669328876be0933551e9411a64f94b
+      size: 23532000
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -4500,8 +4500,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -4520,20 +4520,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.CTRPv1.response:
@@ -4549,8 +4549,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/CTRPv1.h5ad
       hash: md5
-      md5: 72fa596268d33f905c2dc0193a567d86
-      size: 15159962
+      md5: ccb850e0bf2c6b55816206637fc62532
+      size: 23603408
   harmonize_response@CTRPv2:
     cmd: uv run data-curation response harmonize CTRPv2
     deps:
@@ -4578,8 +4578,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/CTRPv2.h5ad
       hash: md5
-      md5: 225e7d728f9a828b4d0117890ec32499
-      size: 150450094
+      md5: 3617b6ca3108075422cf8087af9b422c
+      size: 219169900
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -4610,8 +4610,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -4630,20 +4630,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.CTRPv2.response:
@@ -4661,8 +4661,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/CTRPv2.h5ad
       hash: md5
-      md5: 02a23576f455170a6d85d521764988db
-      size: 150274070
+      md5: 772bfd067a29c66273facde7f7965057
+      size: 218850892
   harmonize_response@GDSC1:
     cmd: uv run data-curation response harmonize GDSC1
     deps:
@@ -4690,8 +4690,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/GDSC1.h5ad
       hash: md5
-      md5: b7792467dfbed1f8cee0316d92e4f4da
-      size: 116150446
+      md5: 793d673c4c2a8ac146e4034aab3f7eb1
+      size: 160773914
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -4722,8 +4722,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -4742,20 +4742,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.GDSC1.response:
@@ -4780,15 +4780,15 @@ stages:
     outs:
     - path: data/04_response/harmonized/GDSC1.h5ad
       hash: md5
-      md5: 9b87fca39e59a0d4af61930a71072a0b
-      size: 116936090
+      md5: f2c6424b588506486e74ee04ae1069dc
+      size: 160052446
   fit_curves@GDSC2:
     cmd: uv run data-curation response fit-curves GDSC2
     deps:
     - path: data/04_response/wells/GDSC2.parquet
       hash: md5
-      md5: 46f267c4d95f3e913ac52d29a7aca17a
-      size: 35799314
+      md5: 265ab64c0ce486fcc4a5e4ffe700cb2a
+      size: 36052860
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -4803,31 +4803,31 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.GDSC2.response.normalize: false
     outs:
     - path: data/04_response/curves/GDSC2.h5ad
       hash: md5
-      md5: 886e69b3044578e0df16a929d6d76451
-      size: 113066563
+      md5: 7bd4edbbe1f9329154f17a57e4d222e1
+      size: 153837239
   harmonize_response@GDSC2:
     cmd: uv run data-curation response harmonize GDSC2
     deps:
@@ -4855,8 +4855,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/GDSC2.h5ad
       hash: md5
-      md5: 886e69b3044578e0df16a929d6d76451
-      size: 113066563
+      md5: 7bd4edbbe1f9329154f17a57e4d222e1
+      size: 153837239
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -4887,8 +4887,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -4907,20 +4907,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.GDSC2.response:
@@ -4945,8 +4945,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/GDSC2.h5ad
       hash: md5
-      md5: 6fe4e58c412aec49c88d0b21c49fb926
-      size: 114121649
+      md5: 1286309aec4445e0550f7cf2500c5a89
+      size: 154170809
   download_transcriptomics@PRISM_19Q4:
     cmd: uv run data-curation omics download transcriptomics PRISM_19Q4
     deps:
@@ -5078,8 +5078,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -5185,8 +5185,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -5323,44 +5323,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -5387,15 +5387,15 @@ stages:
     outs:
     - path: data/04_response/wells/PRISM_19Q4.parquet
       hash: md5
-      md5: 62a6dc1ae74f24f153f3601a356f35a1
-      size: 150352022
+      md5: 7f3fdbe3261730839454a9753988f609
+      size: 150503203
   fit_curves@PRISM_19Q4:
     cmd: uv run data-curation response fit-curves PRISM_19Q4
     deps:
     - path: data/04_response/wells/PRISM_19Q4.parquet
       hash: md5
-      md5: 62a6dc1ae74f24f153f3601a356f35a1
-      size: 150352022
+      md5: 7f3fdbe3261730839454a9753988f609
+      size: 150503203
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -5410,31 +5410,31 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.PRISM_19Q4.response.normalize: false
     outs:
     - path: data/04_response/curves/PRISM_19Q4.h5ad
       hash: md5
-      md5: e88471942d8eb34fbec9280dd748e87b
-      size: 288726000
+      md5: 969d734f036563c470704663f8b9465c
+      size: 422218176
   map_drugs@PRISM_19Q4:
     cmd: uv run data-curation drugs map PRISM_19Q4
     deps:
@@ -5544,8 +5544,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/PRISM_19Q4.h5ad
       hash: md5
-      md5: e88471942d8eb34fbec9280dd748e87b
-      size: 288726000
+      md5: 969d734f036563c470704663f8b9465c
+      size: 422218176
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -5576,8 +5576,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -5596,20 +5596,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.PRISM_19Q4.response:
@@ -5632,8 +5632,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/PRISM_19Q4.h5ad
       hash: md5
-      md5: 54afa2995f46ee1e704e3e9e64c1a5e2
-      size: 281814510
+      md5: ce45b99ae0817578bb717eacabb60708
+      size: 411452154
   download_response@PRISM_20Q2:
     cmd: uv run data-curation response download PRISM_20Q2
     deps:
@@ -5712,44 +5712,44 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
       size: 1522
     - path: src/data_curation/response/prepare/beataml.py
       hash: md5
-      md5: c2c47b280e98b15e2a48a170d1d6a51c
-      size: 2404
+      md5: 2fb21106b6ed570d4485a390506b39ca
+      size: 3157
     - path: src/data_curation/response/prepare/bruna.py
       hash: md5
-      md5: 2bcc49ba5dfafebd988db804e74778ed
-      size: 2430
+      md5: 9820b8e41acc01a639b944a57c387446
+      size: 2871
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/ctrp.py
       hash: md5
-      md5: 9649cca7a285f865131288bcb8cd2472
-      size: 5340
+      md5: f77449d782c0e92084af350db89aa292
+      size: 7176
     - path: src/data_curation/response/prepare/gdsc.py
       hash: md5
-      md5: a3cb2223c083bd0073dd79737d1267ef
-      size: 5483
+      md5: 13158a0fa559c894cec952bea40f06c3
+      size: 6768
     - path: src/data_curation/response/prepare/prism.py
       hash: md5
-      md5: 3074d4afc1ed402fcac5b43432a2dfb6
-      size: 7797
+      md5: ca940e840d0885873daf0add4702ef35
+      size: 8508
     - path: src/data_curation/response/prepare/standard.py
       hash: md5
-      md5: fc769e15db5746f2ac5497ab5a4267c3
-      size: 2057
+      md5: 69d49340206df6ca9fd5d1b1dc2edb23
+      size: 2755
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/prepare_viability.py
       hash: md5
       md5: bdec0a65a2325e9c63d2e8a01bb44837
@@ -5776,15 +5776,15 @@ stages:
     outs:
     - path: data/04_response/wells/PRISM_20Q2.parquet
       hash: md5
-      md5: afcc585d5d02ddc089579b89d4c733bf
-      size: 173701826
+      md5: 9683e2880425e316f99c640748f510fa
+      size: 173875342
   fit_curves@PRISM_20Q2:
     cmd: uv run data-curation response fit-curves PRISM_20Q2
     deps:
     - path: data/04_response/wells/PRISM_20Q2.parquet
       hash: md5
-      md5: afcc585d5d02ddc089579b89d4c733bf
-      size: 173701826
+      md5: 9683e2880425e316f99c640748f510fa
+      size: 173875342
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -5799,31 +5799,31 @@ stages:
       size: 6652
     - path: src/data_curation/response/fit_curves.py
       hash: md5
-      md5: e99282f4f00c7535109cd691c07dde9a
-      size: 2482
+      md5: b70543415eb0aa0c6c242be462ff45b7
+      size: 2500
     - path: src/data_curation/response/pipeline.py
       hash: md5
-      md5: caf0a757963ccbf00753f36228d7c9cb
-      size: 8513
+      md5: 63118eea0cd20e363ed36fcf2d34a3e8
+      size: 8549
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         curvecurator:
           fit_speed: exhaustive
         execution.pipeline: drevalpy/curate
-        execution.revision: 74c0089c5e205f8768b40f5e9f26635c733d0854
+        execution.revision: 86cd6d78c5aaa798c0c536a3d79437692520e953
         replicates:
-          min_doses: 4
+          min_concentrations: 4
       config/sources.yaml:
         datasets.PRISM_20Q2.response.normalize: false
     outs:
     - path: data/04_response/curves/PRISM_20Q2.h5ad
       hash: md5
-      md5: 3ee0ad611d00f21f0c97902873f494f8
-      size: 359107934
+      md5: 3534cfc4651aae0c2057738b76af1536
+      size: 531130062
   map_drugs@PRISM_20Q2:
     cmd: uv run data-curation drugs map PRISM_20Q2
     deps:
@@ -5933,8 +5933,8 @@ stages:
       size: 156726
     - path: data/04_response/curves/PRISM_20Q2.h5ad
       hash: md5
-      md5: 3ee0ad611d00f21f0c97902873f494f8
-      size: 359107934
+      md5: 3534cfc4651aae0c2057738b76af1536
+      size: 531130062
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -5965,8 +5965,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/harmonize/collapse.py
       hash: md5
       md5: cb91b0eed8013d70dcddded68bb40ddf
@@ -5985,20 +5985,20 @@ stages:
       size: 3845
     - path: src/data_curation/response/harmonize_response.py
       hash: md5
-      md5: 1473b48b05b146766d527d03925e6057
-      size: 8399
+      md5: a46e6aa3c60a178b3e6b52dd3ce114b2
+      size: 8978
     - path: src/data_curation/response/prepare/ccle.py
       hash: md5
       md5: 6fcd8f50e20a57dcc94c1130d3d9718a
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/sources.yaml:
         datasets.PRISM_20Q2.response:
@@ -6021,8 +6021,8 @@ stages:
     outs:
     - path: data/04_response/harmonized/PRISM_20Q2.h5ad
       hash: md5
-      md5: 857155487c6be3a45d493958270a33ba
-      size: 348790074
+      md5: f860a31225636be31f3bf3e3db41fd8b
+      size: 514804390
   fit_curves_per_replicate@CCLE:
     cmd: uv run data-curation response fit-curves-per-replicate CCLE
     deps:
@@ -8224,40 +8224,40 @@ stages:
     deps:
     - path: data/07_assembled/BeatAML2.h5mu
       hash: md5
-      md5: 8cac078e78c7a34223061bf08abfb4b7
-      size: 71073719
+      md5: 84393277ed3de5cd7621205f4de61c6a
+      size: 75661673
     - path: data/07_assembled/CCLE.h5mu
       hash: md5
-      md5: 11fa6a4e04083d9f869f2d6603259d4c
-      size: 108064324
+      md5: 16e4605483489ec9072cfc9f854b2e59
+      size: 108877001
     - path: data/07_assembled/CTRPv1.h5mu
       hash: md5
-      md5: fb6943735de0efef1cac04b76b78e92c
-      size: 65662937
+      md5: 14619168375b3f0f43699200e0d05f76
+      size: 69702568
     - path: data/07_assembled/CTRPv2.h5mu
       hash: md5
-      md5: a9362dfff35df3122ea41a998cea441b
-      size: 261388303
+      md5: c6c10a1be2d1ab930582e721ec2f6b40
+      size: 298364722
     - path: data/07_assembled/GDSC1.h5mu
       hash: md5
-      md5: 46c525dfb2cf6f714794ed55121814a0
-      size: 215736913
+      md5: 20624d7ff6546214811144c9ee5eeed2
+      size: 238518938
     - path: data/07_assembled/GDSC2.h5mu
       hash: md5
-      md5: b84c6270e35b818633dd2a458bc85785
-      size: 210450347
+      md5: d815db99c0149f99f67cb5728d1ad24c
+      size: 231520626
     - path: data/07_assembled/PDX_Bruna.h5mu
       hash: md5
-      md5: 45d473641afa16435db006d291e0bf28
-      size: 4349028
+      md5: 1d3cca2fcee7f57aed93c1798e63de3d
+      size: 4746645
     - path: data/07_assembled/PRISM_19Q4.h5mu
       hash: md5
-      md5: 73093fdcec4f6560361216009649107d
-      size: 212266462
+      md5: 6db106ac3b8ecc068fe3a797bd3bb993
+      size: 285713232
     - path: data/07_assembled/PRISM_20Q2.h5mu
       hash: md5
-      md5: af5b3215cc370c0fd47d9c3705ceb5b4
-      size: 254749042
+      md5: d1c79f7cef70b469641e07f1e7f441c2
+      size: 339225819
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -8272,16 +8272,16 @@ stages:
       size: 6652
     - path: src/data_curation/report/notebook.py
       hash: md5
-      md5: 8bc0e37b67927cd05340527a5d098aca
-      size: 7241
+      md5: 686303f658b05aeaf2991e8e86922f9b
+      size: 7412
     - path: src/data_curation/report/plots.py
       hash: md5
       md5: 09d9f1efdc1ac8244cd55d7a600c766c
       size: 1877
     - path: src/data_curation/report/reading.py
       hash: md5
-      md5: 2aab06280883d5254e6fc28ebfc8c465
-      size: 8484
+      md5: e30d6537f0a4fee5f7cb120186746f42
+      size: 8655
     - path: src/data_curation/report/render.py
       hash: md5
       md5: 7d00eeeb943b391c6d4ed1e901db3bca
@@ -8292,16 +8292,16 @@ stages:
       size: 6008
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     params:
       config/processing.yaml:
         toy.name: TOYv1
     outs:
     - path: data/08_reports/data_summary.html
       hash: md5
-      md5: 17e2cd50d606f3784db9ae05f926b757
-      size: 728614
+      md5: c5429d14ca5a64bf1ac11c3fd1d6498e
+      size: 728965
   record_fit_libs:
     cmd: uv run data-curation response record-fit-libs
     deps:
@@ -8470,8 +8470,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/PRISM_19Q4.h5ad
       hash: md5
-      md5: 54afa2995f46ee1e704e3e9e64c1a5e2
-      size: 281814510
+      md5: ce45b99ae0817578bb717eacabb60708
+      size: 411452154
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
       md5: 5f89c4450f36b5fc56ae9ca8bf07b1db
@@ -8510,17 +8510,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/PRISM_19Q4.h5mu
       hash: md5
-      md5: 73093fdcec4f6560361216009649107d
-      size: 212266462
+      md5: 6db106ac3b8ecc068fe3a797bd3bb993
+      size: 285713232
   assemble_mudata_prism@PRISM_20Q2:
     cmd: uv run data-curation assembly mudata PRISM_20Q2
     deps:
@@ -8538,8 +8538,8 @@ stages:
       size: 283550
     - path: data/04_response/harmonized/PRISM_20Q2.h5ad
       hash: md5
-      md5: 857155487c6be3a45d493958270a33ba
-      size: 348790074
+      md5: f860a31225636be31f3bf3e3db41fd8b
+      size: 514804390
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
       md5: 5f89c4450f36b5fc56ae9ca8bf07b1db
@@ -8578,17 +8578,17 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/response/replicate_fits.py
       hash: md5
-      md5: 4655aaa9a0e3fb082dc8a8846aa1aed0
-      size: 2914
+      md5: 3cd29ee8be8204b09583511c47574a48
+      size: 3226
     outs:
     - path: data/07_assembled/PRISM_20Q2.h5mu
       hash: md5
-      md5: af5b3215cc370c0fd47d9c3705ceb5b4
-      size: 254749042
+      md5: d1c79f7cef70b469641e07f1e7f441c2
+      size: 339225819
   map_drugs_PRISM_19Q4:
     cmd: uv run data-curation drugs map-prism PRISM_19Q4
     deps:
@@ -8615,8 +8615,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -8651,8 +8651,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -8714,8 +8714,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/drugs/map_drugs.py
       hash: md5
       md5: 1ed5df72d6a25174c1585694bb538d89
@@ -8750,8 +8750,8 @@ stages:
       size: 4373
     - path: src/data_curation/response/prepare/wells.py
       hash: md5
-      md5: 53c031853b2691a8e82a57b692f26e61
-      size: 6756
+      md5: 02b50d5a0d13c0271ff720c7346b3d3a
+      size: 9707
     params:
       config/processing.yaml:
         pubchem.max_failure_fraction: 0.05
@@ -8830,8 +8830,8 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     outs:
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
@@ -8850,8 +8850,8 @@ stages:
       size: 3115656
     - path: data/04_response/harmonized/PDX_Bruna.h5ad
       hash: md5
-      md5: b127f08be0e5890b54cd6734a663bd96
-      size: 1270450
+      md5: efcb961c64b4d50515aa889949d94bdd
+      size: 1877716
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -8886,8 +8886,8 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     params:
       config/sources.yaml:
         datasets.PDX_Bruna.tissue: Breast
@@ -8909,8 +8909,8 @@ stages:
       size: 116677336
     - path: data/04_response/harmonized/BeatAML2.h5ad
       hash: md5
-      md5: 5cafc596d21643a504404036f82c3566
-      size: 19819634
+      md5: 90af4b91a0fb54785215e1692b46731f
+      size: 29965721
     - path: src/data_curation/cell_lines/cellosaurus.py
       hash: md5
       md5: 1d64b26fbbd5c8475da610b427dc3438
@@ -8945,8 +8945,8 @@ stages:
       size: 6652
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     params:
       config/sources.yaml:
         datasets.BeatAML2.tissue: Haematopoietic and Lymphoid
@@ -8997,44 +8997,44 @@ stages:
     deps:
     - path: data/07_assembled/BeatAML2.h5mu
       hash: md5
-      md5: 8cac078e78c7a34223061bf08abfb4b7
-      size: 71073719
+      md5: 84393277ed3de5cd7621205f4de61c6a
+      size: 75661673
     - path: data/07_assembled/CCLE.h5mu
       hash: md5
-      md5: 11fa6a4e04083d9f869f2d6603259d4c
-      size: 108064324
+      md5: 16e4605483489ec9072cfc9f854b2e59
+      size: 108877001
     - path: data/07_assembled/CTRPv1.h5mu
       hash: md5
-      md5: fb6943735de0efef1cac04b76b78e92c
-      size: 65662937
+      md5: 14619168375b3f0f43699200e0d05f76
+      size: 69702568
     - path: data/07_assembled/CTRPv2.h5mu
       hash: md5
-      md5: a9362dfff35df3122ea41a998cea441b
-      size: 261388303
+      md5: c6c10a1be2d1ab930582e721ec2f6b40
+      size: 298364722
     - path: data/07_assembled/GDSC1.h5mu
       hash: md5
-      md5: 46c525dfb2cf6f714794ed55121814a0
-      size: 215736913
+      md5: 20624d7ff6546214811144c9ee5eeed2
+      size: 238518938
     - path: data/07_assembled/GDSC2.h5mu
       hash: md5
-      md5: b84c6270e35b818633dd2a458bc85785
-      size: 210450347
+      md5: d815db99c0149f99f67cb5728d1ad24c
+      size: 231520626
     - path: data/07_assembled/PDX_Bruna.h5mu
       hash: md5
-      md5: 45d473641afa16435db006d291e0bf28
-      size: 4349028
+      md5: 1d3cca2fcee7f57aed93c1798e63de3d
+      size: 4746645
     - path: data/07_assembled/PRISM_19Q4.h5mu
       hash: md5
-      md5: 73093fdcec4f6560361216009649107d
-      size: 212266462
+      md5: 6db106ac3b8ecc068fe3a797bd3bb993
+      size: 285713232
     - path: data/07_assembled/PRISM_20Q2.h5mu
       hash: md5
-      md5: af5b3215cc370c0fd47d9c3705ceb5b4
-      size: 254749042
+      md5: d1c79f7cef70b469641e07f1e7f441c2
+      size: 339225819
     - path: data/07_assembled/TOYv1.h5mu
       hash: md5
-      md5: 041e89760716885ca7094df3768fe4b0
-      size: 4062718
+      md5: 9c7baeb02ed21777cbd807bff10162af
+      size: 4217317
     - path: src/data_curation/assembly/check_drug_structures.py
       hash: md5
       md5: dc8a2adbba59749882e9d3e4ef7bde85
@@ -9066,7 +9066,7 @@ stages:
     outs:
     - path: data/07_assembled/toy_gene_lists.json
       hash: md5
-      md5: 4ba836950d75d02bf4089b715afa2ecb
+      md5: 096298b7362d7898c5aa96396e98c725
       size: 2992
   download_ccle:
     cmd: uv run data-curation omics download-shared ccle
@@ -9179,8 +9179,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -9286,8 +9286,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -9397,8 +9397,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -9508,8 +9508,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5
@@ -9619,8 +9619,8 @@ stages:
       size: 2050
     - path: src/data_curation/core/standard.py
       hash: md5
-      md5: 1fb72009dcea35b32ce0508e296022c9
-      size: 9925
+      md5: 149968c423142360ff086af0246d1bd6
+      size: 10628
     - path: src/data_curation/omics/__init__.py
       hash: md5
       md5: 615005d2acfebe508b869778d825dbc5

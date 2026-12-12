@@ -45,12 +45,12 @@ class FitOptions:
     """The pipeline parameters that decide (or, for ``max_chunk_size``, merely cut up) the fits.
 
     Attributes:
-        min_doses: Series with fewer distinct doses are not fitted on their own.
+        min_concentrations: Series with fewer distinct doses are not fitted on their own.
         fit_speed: CurveCurator fit speed, e.g. ``"exhaustive"``.
         max_chunk_size: Most curves one fitting task gets.
     """
 
-    min_doses: int
+    min_concentrations: int
     fit_speed: str
     max_chunk_size: int
 
@@ -154,8 +154,8 @@ def nextflow_command(
         "--outdir",
         str(outdir),
         "--replicate_fits",
-        "--min_doses",
-        str(options.min_doses),
+        "--min_concentrations",
+        str(options.min_concentrations),
         "--fit_speed",
         options.fit_speed,
         "--max_chunk_size",

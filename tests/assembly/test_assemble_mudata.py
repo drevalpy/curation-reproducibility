@@ -234,9 +234,13 @@ def _replicate_fits(pairs: list[tuple[str, str]]) -> pd.DataFrame:
     table["technical_replicate"] = [0, 1] * len(pairs)
     table["n_doses"] = 8
     table["status"] = "fitted"
-    table["experiment"] = None
+    table["culture"] = None
+    table["duration_h"] = np.nan
+    table["seeding_density"] = np.nan
+    table["in_pooled_fit"] = True
     for metric in METRICS:
         table[metric] = np.linspace(0, 1, len(rows))
+    table["ic50_range"] = 0.0
     table["screen_medium"] = [None, "RPMI"] * len(pairs)
     return to_schema(table)
 
@@ -275,7 +279,7 @@ class TestMainAttachesReplicateFits:
         pd.testing.assert_frame_equal(fits, expected)
         assert fits["replicate"].dtype == np.int32
         assert fits["pEC50"].dtype == np.float32
-        assert fits["experiment"].isna().all()
+        assert fits["culture"].isna().all()
 
     def test_no_random_replicate_modalities_are_assembled(self, workdir: Path) -> None:
         self._write_fits(_replicate_fits([("CVCL_1", "f0")]))

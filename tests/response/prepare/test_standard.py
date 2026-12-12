@@ -22,9 +22,15 @@ MINIMAL = {
 }
 
 FULL = MINIMAL | {
-    "experiment": ["E1", "E2"],
+    "screen": ["S1", "S1"],
+    "culture": ["E1", "E2"],
+    "plate": ["P1", "P2"],
+    "date": ["2020-01-31", "2020-02-01"],
     "replicate": ["R1", "R2"],
     "position": ["A01", "A02"],
+    "assay": ["MTS", "MTS"],
+    "duration_h": [72.0, 72.0],
+    "seeding_density": [1000.0, 1000.0],
     "plate_type": ["384", "384"],
 }
 
@@ -50,20 +56,38 @@ class TestColumns:
             "drug",
             "concentration",
             "intensity",
-            "experiment",
+            "screen",
+            "culture",
+            "plate",
+            "date",
             "replicate",
             "position",
+            "assay",
+            "duration_h",
+            "seeding_density",
             "plate_type",
         ]
 
     def test_the_spec_names_the_optional_columns(self, tmp_dir: UPath) -> None:
         spec = prepare_standard(_write(tmp_dir, FULL)).spec
-        assert (spec.key, spec.experiment, spec.position, spec.metadata) == (
+        assert (spec.key, spec.screen, spec.culture, spec.plate, spec.position, spec.metadata) == (
             ("replicate",),
-            ("experiment",),
+            ("screen",),
+            ("culture",),
+            ("plate",),
             "position",
             ("plate_type",),
         )
+        assert (spec.date, spec.assay, spec.duration_h, spec.seeding_density) == (
+            "date",
+            "assay",
+            "duration_h",
+            "seeding_density",
+        )
+
+    def test_a_partial_table_defines_only_what_it_has(self, tmp_dir: UPath) -> None:
+        wells = _wells(_write(tmp_dir, MINIMAL | {"assay": ["MTS", "MTS"], "date": ["2020-01-31", "2020-01-31"]}))
+        assert list(wells.columns) == ["sample", "drug", "concentration", "intensity", "date", "assay"]
 
 
 class TestValues:
@@ -79,6 +103,10 @@ class TestValues:
 
 
 class TestContract:
+    def test_the_former_experiment_column_is_a_curation_error(self, tmp_dir: UPath) -> None:
+        with pytest.raises(CurationError, match="renamed to 'culture'"):
+            prepare_standard(_write(tmp_dir, MINIMAL | {"experiment": ["E1", "E2"]}))
+
     def test_a_missing_file_is_a_curation_error(self, tmp_dir: UPath) -> None:
         with pytest.raises(CurationError, match="wells.parquet"):
             prepare_standard(tmp_dir)

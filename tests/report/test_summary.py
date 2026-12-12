@@ -44,8 +44,12 @@ def _fits(rows: list[tuple[str, str, str, int]]) -> pd.DataFrame:
     table["technical_replicate"] = table.groupby(["sample_id", "pubchem_id", "biological_replicate"]).cumcount()
     table["replicate"] = range(len(rows))
     table["n_doses"] = 8
+    table["duration_h"] = np.nan
+    table["seeding_density"] = np.nan
+    table["in_pooled_fit"] = True
     for metric in METRICS:
         table[metric] = 1.0
+    table["ic50_range"] = 0.0
     return to_schema(table)
 
 

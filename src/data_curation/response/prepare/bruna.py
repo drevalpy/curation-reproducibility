@@ -14,7 +14,8 @@ not cell lines, so no Cellosaurus mapping applies and ``harmonize_response``
 carries the native ID straight through.
 
 One series is one drug's five doses on one plate (``BARCODE``); plates of the
-same PDTC are technical replicates.
+same PDTC are technical replicates. The culture is the PDTC ``ID`` and the plate its ``BARCODE``;
+the readout is CellTiter-Glo after 144 h (Bruna et al. 2016, Cell).
 """
 
 import logging
@@ -31,12 +32,20 @@ logger = logging.getLogger(__name__)
 SAMPLE_COLUMN = "ID"
 DRUG_COLUMN = "DRUG_ID"
 
+#: Derived assay conditions, constant for the screen (Bruna et al. 2016, Cell).
+ASSAY_COLUMN = "assay_name"
+DURATION_COLUMN = "duration_hours"
+_ASSAY = "CellTiter-Glo"
+_DURATION_H = 144.0
+
 SPEC = SeriesSpec(
     sample=SAMPLE_COLUMN,
     drug=DRUG_COLUMN,
     key=("BARCODE",),
-    experiment=(SAMPLE_COLUMN,),
-    metadata=("BARCODE",),
+    culture=(SAMPLE_COLUMN,),
+    plate=("BARCODE",),
+    assay=ASSAY_COLUMN,
+    duration_h=DURATION_COLUMN,
 )
 
 _N_DOSES = 5
@@ -66,4 +75,6 @@ def prepare_bruna(raw_dir: UPath) -> Wells:
     denom = long["Control"] - long["Blank"]
     long["intensity"] = ((long["INTENSITY"] - long["Blank"]) / denom).clip(0, None)
     long["concentration"] = long["CONC"]
+    long[ASSAY_COLUMN] = _ASSAY
+    long[DURATION_COLUMN] = _DURATION_H
     return Wells(long[SPEC.columns], SPEC)

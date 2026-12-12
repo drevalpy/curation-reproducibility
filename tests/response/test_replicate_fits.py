@@ -18,11 +18,16 @@ def _native_table() -> pd.DataFrame:
             "native_sample": samples,
             "native_drug": drugs,
             "replicate": np.arange(4, dtype=np.int32),
+            "culture": ["a", "b", "c", "d"],
+            "in_pooled_fit": [True, True, False, True],
+            "ic50_range": pd.Categorical(
+                ["within", "below", None, "within"], categories=["below", "within", "above"], ordered=True
+            ),
             "status": ["fitted", "fitted", "too_few_doses", "fitted"],
             "pEC50": np.array([1.0, 2.0, np.nan, 3.0], dtype=np.float32),
         }
     )
-    for column in ("sample_id", "pubchem_id", "native_sample", "native_drug", "status"):
+    for column in ("sample_id", "pubchem_id", "native_sample", "native_drug", "status", "culture"):
         table[column] = table[column].astype("category")
     return table
 
@@ -44,6 +49,11 @@ class TestCanonicalize:
         table = canonicalize(_native_table(), _SAMPLES, _DRUGS)
         assert "c3" not in table["native_sample"].cat.categories
         assert list(table["status"].cat.categories) == ["fitted", "too_few_doses"]
+
+    def test_the_ic50_range_keeps_its_three_ordered_categories(self) -> None:
+        table = canonicalize(_native_table(), pd.Series({"c2": "C2"}), _DRUGS)
+        assert list(table["ic50_range"].cat.categories) == ["below", "within", "above"]
+        assert table["ic50_range"].cat.ordered
 
     def test_the_column_order_is_kept(self) -> None:
         assert list(canonicalize(_native_table(), _SAMPLES, _DRUGS).columns) == list(_native_table().columns)

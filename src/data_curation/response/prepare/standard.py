@@ -7,9 +7,11 @@ own identifiers, ``concentration`` is in µM and ``intensity`` is viability
 relative to the untreated control.
 
 The optional columns map one to one onto the series spec: ``replicate``
-(technical replicate) is the series key, ``experiment`` (biological replicate)
-the experiment, and ``position`` orders the wells of a series. Every other
-column is per-series metadata and is carried through under its own name.
+(technical replicate) is the series key, ``culture`` (biological replicate)
+the culture, ``screen`` and ``plate`` the hierarchy around it, ``date``,
+``assay``, ``duration_h`` and ``seeding_density`` the conditions, and
+``position`` orders the wells of a series. Every other column is per-series
+metadata and is carried through under its own name.
 """
 
 import logging
@@ -43,9 +45,25 @@ def prepare_standard(raw_dir: UPath) -> Wells:
         sample="sample",
         drug="drug",
         key=("replicate",) if "replicate" in present else (),
-        experiment=("experiment",) if "experiment" in present else (),
+        screen=_column("screen", present),
+        culture=_column("culture", present),
+        plate=_column("plate", present),
+        date=_single("date", present),
+        assay=_single("assay", present),
+        duration_h=_single("duration_h", present),
+        seeding_density=_single("seeding_density", present),
         metadata=tuple(column for column in frame.columns if column not in WELL_COLUMNS),
-        position="position" if "position" in present else None,
+        position=_single("position", present),
     )
     frame["intensity"] = frame["intensity"].clip(0, None)
     return Wells(frame[spec.columns], spec)
+
+
+def _column(name: str, present: set[str]) -> tuple[str, ...]:
+    """``(name,)`` if the table has that column, else no columns."""
+    return (name,) if name in present else ()
+
+
+def _single(name: str, present: set[str]) -> str | None:
+    """*name* if the table has that column, else ``None``."""
+    return name if name in present else None

@@ -53,7 +53,7 @@ def _wells() -> pd.DataFrame:
                             "drug": drug,
                             "concentration": dose,
                             "intensity": viability,
-                            "experiment": f"{sample}:P{passage}",
+                            "culture": f"{sample}:P{passage}",
                             "replicate": f"1:plate{passage}:0",
                             "position": "A1",
                             "plate_id": f"plate{passage}",
@@ -97,6 +97,7 @@ def _fake_fit() -> None:
         obs=pd.DataFrame(index=pd.Index(["S1", "S2"])),
         var=pd.DataFrame(index=pd.Index(drugs)),
         layers={
+            "min_concentration": np.full((2, 3), 0.001, dtype=np.float32),
             "signal_quality": np.ones((2, 3), dtype=np.float32),
             "RMSE": np.zeros((2, 3), dtype=np.float32),
             "LN_IC50": np.full((2, 3), -1.0, dtype=np.float32),
@@ -155,7 +156,7 @@ class TestStandardDataset:
     def test_the_well_table_keeps_the_replicate_hierarchy(self, workdir: Path) -> None:
         prepare_viability.main(DATASET)
         wells = pd.read_parquet(str(layout.wells(DATASET)))
-        assert set(wells["experiment"]) == {"S1:P3", "S1:P5", "S2:P3", "S2:P5"}
+        assert set(wells["culture"]) == {"S1:P3", "S1:P5", "S2:P3", "S2:P5"}
         assert "plate_id" in wells.columns
 
     def test_the_assembled_file_has_response_omics_and_metadata(self, workdir: Path) -> None:
