@@ -11,6 +11,7 @@ from series_helpers import number
 from upath import UPath
 
 from data_curation.response.prepare.bruna import prepare_bruna
+from data_curation.response.prepare.wells import metadata_columns, to_wells
 
 RAW_COLUMNS = [
     "Model",
@@ -86,9 +87,25 @@ class TestNativeIdentifiers:
 class TestSeries:
     def test_two_plates_are_two_technical_replicates(self, bruna_dir) -> None:
         series = _series(bruna_dir([RAW_ROW, RAW_ROW | {"BARCODE": 115238}]))
-        columns = ["barcode", "replicate", "n_doses", "biological_replicate", "technical_replicate"]
+        columns = ["series_key", "replicate", "n_doses", "biological_replicate", "technical_replicate"]
         assert series[columns].values.tolist() == [["115237", 0, 5, 0, 0], ["115238", 1, 5, 0, 1]]
 
     def test_a_missing_dose_does_not_merge_plates(self, bruna_dir) -> None:
         rows = [RAW_ROW | {"D5_INTENSITY": None}, RAW_ROW | {"BARCODE": 115238}]
         assert _series(bruna_dir(rows))["n_doses"].tolist() == [4, 5]
+
+
+class TestHierarchyAndConditions:
+    def test_the_culture_is_the_pdtc_and_the_plate_its_barcode(self, bruna_dir) -> None:
+        wells = to_wells(prepare_bruna(bruna_dir([RAW_ROW, RAW_ROW | {"BARCODE": 115238}])))
+        assert set(wells["culture"]) == {RAW_ROW["ID"]}
+        assert sorted(set(wells["plate"])) == ["115237", "115238"]
+        assert not {"screen", "date", "seeding_density"} & set(wells.columns)
+
+    def test_the_assay_conditions_are_the_published_constants(self, bruna_dir) -> None:
+        wells = to_wells(prepare_bruna(bruna_dir([RAW_ROW])))
+        assert set(wells["assay"]) == {"CellTiter-Glo"}
+        assert set(wells["duration_h"]) == {144.0}
+
+    def test_the_barcode_is_not_kept_as_metadata(self, bruna_dir) -> None:
+        assert metadata_columns(to_wells(prepare_bruna(bruna_dir([RAW_ROW])))) == []

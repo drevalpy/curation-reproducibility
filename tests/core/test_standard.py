@@ -31,9 +31,36 @@ class TestValidate:
         assert out["sample"].tolist() == ["S1", "S1"]
 
     def test_optional_and_metadata_columns_are_kept(self) -> None:
-        out = standard.validate("wells", _wells(experiment=["e", "e"], replicate=[1, 2], plate=["p", "p"]))
+        out = standard.validate("wells", _wells(culture=["e", "e"], replicate=[1, 2], plate_type=["p", "p"]))
         assert out["replicate"].tolist() == ["1", "2"]
-        assert out["plate"].tolist() == ["p", "p"]
+        assert out["plate_type"].tolist() == ["p", "p"]
+
+    def test_the_hierarchy_and_condition_columns_are_typed(self) -> None:
+        out = standard.validate(
+            "wells",
+            _wells(
+                screen=[1, 1],
+                culture=["c", "c"],
+                plate=[7, 8],
+                date=["2020-01-31", "2020-02-01"],
+                assay=["MTS", "MTS"],
+                duration_h=[72, None],
+                seeding_density=["1000", "2000"],
+            ),
+        )
+        assert out["screen"].tolist() == ["1", "1"]
+        assert out["plate"].tolist() == ["7", "8"]
+        assert out["duration_h"].dtype == np.float64
+        assert np.isnan(out["duration_h"].iloc[1])
+        assert out["seeding_density"].tolist() == [1000.0, 2000.0]
+
+    def test_a_non_numeric_condition_is_rejected(self) -> None:
+        with pytest.raises(CurationError, match="'duration_h' is not numeric"):
+            standard.validate("wells", _wells(duration_h=["long", "short"]))
+
+    def test_the_former_experiment_column_is_rejected_with_its_new_name(self) -> None:
+        with pytest.raises(CurationError, match="'experiment' was renamed to 'culture'"):
+            standard.validate("wells", _wells(experiment=["e", "e"]))
 
     def test_a_missing_required_column_is_named(self) -> None:
         with pytest.raises(CurationError, match="intensity"):

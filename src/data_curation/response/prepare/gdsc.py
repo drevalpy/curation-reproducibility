@@ -9,7 +9,12 @@ One series is one drug's dose series in one library slot (``L4`` in the ``TAG``
 repeated ``TAG`` blocks) is split by well ``POSITION`` in ``drevalpy.curation.curate()``. One experiment is one
 cell line stock (``CELL_ID``) seeded on one day (the date of the plate's
 ``DATE_CREATED``, in UK time): its plates, libraries and slots are technical
-replicates, and another stock or day is a biological replicate.
+replicates, and another stock or day is a biological replicate. The screen is the
+``RESEARCH_PROJECT``, the plate its ``BARCODE`` and the date the seeding day.
+
+The assay is only named where it is known: ``ASSAY == "Glo"`` is CellTiter-Glo, while
+GDSC1's raw ``a``/``s`` codes are unverified. The exposure is 72 h where ``DURATION`` is 3
+(days; Garnett et al. 2012, Nature); GDSC2's ``DURATION`` of 4 is ambiguous and left missing.
 
 Identifiers stay native: ``SANGER_MODEL_ID`` and ``DRUG_ID`` go straight into the
 ``sample``/``drug`` columns. Resolving them to Cellosaurus accessions and
@@ -38,21 +43,33 @@ SLOT_COLUMN = "lib_drug"
 SEEDING_DAY_COLUMN = "seeding_day"
 _SITE_TIMEZONE = "Europe/London"
 
+#: Derived assay conditions (see the module docstring for what is known).
+ASSAY_COLUMN = "assay_name"
+DURATION_COLUMN = "duration_hours"
+_GLO_ASSAY = "CellTiter-Glo"  # raw ASSAY == "Glo"
+#: The raw ``ASSAY`` code kept as metadata; renamed because curate reserves ``assay`` (lowercased) for the readout.
+ASSAY_CODE_COLUMN = "ASSAY_CODE"
+_HOURS_PER_DAY = 24.0
+_DURATION_DAYS = 3  # Garnett et al. 2012, Nature: 72 h exposure
+
 SPEC = SeriesSpec(
     sample=SAMPLE_COLUMN,
     drug=DRUG_COLUMN,
     key=("BARCODE", SLOT_COLUMN),
-    experiment=("CELL_ID", SEEDING_DAY_COLUMN),
+    screen=("RESEARCH_PROJECT",),
+    culture=("CELL_ID", SEEDING_DAY_COLUMN),
+    plate=("BARCODE",),
+    date=SEEDING_DAY_COLUMN,
+    assay=ASSAY_COLUMN,
+    duration_h=DURATION_COLUMN,
+    seeding_density="SEEDING_DENSITY",
     metadata=(
-        "BARCODE",
         "SCAN_ID",
         "DATE_CREATED",
         "SCAN_DATE",
-        "RESEARCH_PROJECT",
         "DRUGSET_ID",
-        "ASSAY",
+        ASSAY_CODE_COLUMN,
         "DURATION",
-        "SEEDING_DENSITY",
         "CELL_ID",
         "TAG",
     ),
@@ -103,6 +120,12 @@ def prepare_gdsc(raw_dir: UPath, *, negative_control_tag: str, positive_control_
     treatments["concentration"] = treatments["CONC"]
     treatments[SLOT_COLUMN] = treatments["TAG"].astype(str).str.extract(_LIB_DRUG_PATTERN)[0]
     treatments[SEEDING_DAY_COLUMN] = _seeding_day(treatments["DATE_CREATED"])
+    treatments[ASSAY_COLUMN] = pd.Series(_GLO_ASSAY, index=treatments.index, dtype=object).where(
+        treatments["ASSAY"].astype(str) == "Glo", None
+    )
+    treatments[ASSAY_CODE_COLUMN] = treatments["ASSAY"]
+    exposed = treatments["DURATION"] == _DURATION_DAYS
+    treatments[DURATION_COLUMN] = (_DURATION_DAYS * _HOURS_PER_DAY) * exposed.astype(float).where(exposed)
 
     return Wells(treatments[SPEC.columns].reset_index(drop=True), SPEC)
 

@@ -11,6 +11,7 @@ from series_helpers import number
 from upath import UPath
 
 from data_curation.response.prepare.prism import prepare_prism
+from data_curation.response.prepare.wells import metadata_columns, to_wells
 
 DOSES = [0.1, 1.0, 10.0]
 
@@ -82,8 +83,8 @@ class TestViability:
 
     def test_the_mts010_redo_supersedes_the_original_screen(self, prism_dir) -> None:
         conditions = [*_conditions("PREP014_CS5_X1"), *_conditions("PROS001_PR500_120H_X1_P4", screen="MTS010")]
-        _, series = _number(prism_dir(conditions, {"ACH-1": "ACH-1"}))
-        assert series["screen_id"].tolist() == ["MTS010"]
+        wells = to_wells(prepare_prism(prism_dir(conditions, {"ACH-1": "ACH-1"})))
+        assert set(wells["screen"]) == {"MTS010"}
 
 
 class TestNativeIdentifiers:
@@ -98,8 +99,8 @@ class TestSeries:
     def test_replicate_plates_are_technical_replicates(self, prism_dir) -> None:
         conditions = [*_conditions("PREP014_CS5_X1"), *_conditions("PREP014_CS5_X2")]
         _, series = _number(prism_dir(conditions, {"ACH-1": "ACH-1"}))
-        columns = ["detection_plate", "n_doses", "biological_replicate", "technical_replicate"]
-        assert series[columns].values.tolist() == [["PREP014_CS5_X1", 3, 0, 0], ["PREP014_CS5_X2", 3, 0, 1]]
+        columns = ["series_key", "n_doses", "biological_replicate", "technical_replicate"]
+        assert series[columns].values.tolist() == [["PREP014_CS5_X1:", 3, 0, 0], ["PREP014_CS5_X2:", 3, 0, 1]]
 
     def test_a_missing_well_does_not_merge_plates(self, prism_dir) -> None:
         conditions = [*_conditions("PREP014_CS5_X1"), *_conditions("PREP014_CS5_X2")]
@@ -136,3 +137,23 @@ class TestSeries:
     def test_an_unnamed_pool_stays_missing(self, prism_dir) -> None:
         _, series = _number(prism_dir(_conditions("PREP014_CS5_X1"), {"ACH-1": "ACH-1"}))
         assert series["pool"].isna().all()
+
+
+class TestHierarchyAndConditions:
+    def test_the_screen_culture_and_plate_come_from_the_condition(self, prism_dir) -> None:
+        conditions = [*_conditions("PREP014_CS5_X1"), *_conditions("PREP014_CS5_X2")]
+        wells = to_wells(prepare_prism(prism_dir(conditions, {"PR500_ACH-1": "ACH-1"})))
+        assert set(wells["screen"]) == {"HTS002"}
+        assert set(wells["culture"]) == {"PREP014_CS5:PR500"}
+        assert set(wells["plate"]) == {"PREP014_CS5_X1", "PREP014_CS5_X2"}
+        assert "date" not in wells.columns
+
+    def test_the_assay_conditions_are_the_published_constants(self, prism_dir) -> None:
+        wells = to_wells(prepare_prism(prism_dir(_conditions("PREP014_CS5_X1"), {"ACH-1": "ACH-1"})))
+        assert set(wells["assay"]) == {"PRISM"}
+        assert set(wells["duration_h"]) == {120.0}
+        assert set(wells["seeding_density"]) == {1250.0}
+
+    def test_a_single_source_column_is_not_kept_as_metadata(self, prism_dir) -> None:
+        wells = to_wells(prepare_prism(prism_dir(_conditions("PREP014_CS5_X1"), {"ACH-1": "ACH-1"})))
+        assert metadata_columns(wells) == ["compound_plate", "well", "pool"]

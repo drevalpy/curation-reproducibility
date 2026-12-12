@@ -7,6 +7,7 @@ from series_helpers import number
 from upath import UPath
 
 from data_curation.response.prepare.ctrp import prepare_ctrpv1, prepare_ctrpv2
+from data_curation.response.prepare.wells import to_wells
 
 
 def _write_wells(raw_dir: UPath, wells: list[tuple]) -> None:
@@ -146,13 +147,44 @@ class TestCtrpv2Series:
         _write_wells(ctrpv2_dir, [(2, "AU9", 0.1, 0.0), (2, "AU9", 1.0, 0.0)])
         wells = prepare_ctrpv2(ctrpv2_dir)
         assert len(wells.frame) == 2
-        assert _series(wells).loc[0, "experiment_date"] == "20120611;20120612"
+        series = _series(wells).loc[0]
+        assert (series["transfer_dates"], series["run_ids"]) == ("20120611;20120612", "R2")
 
     def test_experiment_metadata_is_kept_per_series(self, ctrpv2_dir: UPath) -> None:
         row = _series(prepare_ctrpv2(ctrpv2_dir)).iloc[0]
-        assert (row["run_id"], row["culture_media"], row["cells_per_well"], row["assay_plate_barcode"]) == (
-            "R1",
-            "DMEM001",
-            "500",
-            "AU1",
-        )
+        assert (row["run_ids"], row["culture_media"], row["transfer_dates"]) == ("R1", "DMEM001", "20120501")
+        assert not {"cells_per_well", "assay_plate_barcode", "experiment_id", "run_id"} & set(row.index)
+
+
+class TestHierarchyAndConditions:
+    def test_v2_maps_run_experiment_plate_date_and_density(self, ctrpv2_dir: UPath) -> None:
+        wells = to_wells(prepare_ctrpv2(ctrpv2_dir))
+        assert set(wells["screen"]) == {"R1"}
+        assert set(wells["culture"]) == {"1"}
+        assert set(wells["plate"]) == {"AU1"}
+        assert set(wells["date"]) == {"2012-05-01"}
+        assert set(wells["seeding_density"]) == {500.0}
+
+    def test_an_experiment_with_two_dates_takes_the_first_and_keeps_all(self, ctrpv2_dir: UPath) -> None:
+        _write_wells(ctrpv2_dir, [(2, "AU9", 0.1, 0.0), (2, "AU9", 1.0, 0.0)])
+        wells = to_wells(prepare_ctrpv2(ctrpv2_dir))
+        assert set(wells["date"]) == {"2012-06-11"}
+        assert set(wells["transfer_dates"]) == {"20120611;20120612"}
+
+    def test_an_experiment_with_several_runs_takes_the_first_sorted_and_keeps_all(self, ctrpv2_dir: UPath) -> None:
+        frame = pd.read_csv(str(ctrpv2_dir / "v20.meta.per_experiment.txt"), sep="\t")
+        frame["run_id"] = ["R1", "R9", "R3"]
+        frame.to_csv(str(ctrpv2_dir / "v20.meta.per_experiment.txt"), sep="\t", index=False)
+        _write_wells(ctrpv2_dir, [(2, "AU9", 0.1, 0.0)])
+        wells = to_wells(prepare_ctrpv2(ctrpv2_dir))
+        assert set(wells["screen"]) == {"R3"}
+        assert set(wells["run_ids"]) == {"R3;R9"}
+
+    def test_the_assay_conditions_are_the_published_constants(self, ctrpv1_dir: UPath, ctrpv2_dir: UPath) -> None:
+        for wells in (to_wells(prepare_ctrpv1(ctrpv1_dir)), to_wells(prepare_ctrpv2(ctrpv2_dir))):
+            assert set(wells["assay"]) == {"CellTiter-Glo"}
+            assert set(wells["duration_h"]) == {72.0}
+
+    def test_v1_has_nothing_else(self, ctrpv1_dir: UPath) -> None:
+        wells = to_wells(prepare_ctrpv1(ctrpv1_dir))
+        assert list(wells.columns) == ["sample", "drug", "concentration", "intensity", "assay", "duration_h"]

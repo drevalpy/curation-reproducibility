@@ -11,6 +11,7 @@ from series_helpers import number
 from upath import UPath
 
 from data_curation.response.prepare.beataml import prepare_beataml
+from data_curation.response.prepare.wells import to_wells
 
 RAW_ROW = {
     "dbgap_subject_id": 2100,
@@ -107,3 +108,21 @@ class TestSeries:
             "1",
             "24",
         )
+
+
+class TestHierarchyAndConditions:
+    def test_the_culture_and_plate_join_their_columns(self, beataml_dir) -> None:
+        wells = to_wells(prepare_beataml(beataml_dir(_doses())))
+        assert set(wells["culture"]) == {"1:BA1D:BA1R"}
+        assert set(wells["plate"]) == {"1:Full05:1"}
+        assert not {"screen", "date"} & set(wells.columns)
+
+    def test_the_assay_conditions_are_the_published_constants(self, beataml_dir) -> None:
+        wells = to_wells(prepare_beataml(beataml_dir(_doses())))
+        assert set(wells["assay"]) == {"MTS"}
+        assert set(wells["duration_h"]) == {72.0}
+        assert set(wells["seeding_density"]) == {10000.0}
+
+    def test_the_time_of_read_stays_metadata(self, beataml_dir) -> None:
+        wells = to_wells(prepare_beataml(beataml_dir(_doses())))
+        assert "time_of_read" in wells.columns

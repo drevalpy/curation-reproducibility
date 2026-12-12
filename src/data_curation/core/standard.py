@@ -9,9 +9,11 @@ through the public stages unchanged. Its config block selects the route with
 * ``wells.parquet`` (response raw dir): one row per well in the columns
   ``drevalpy/curate`` reads. ``sample`` and ``drug`` are the dataset's own
   identifiers, ``concentration`` is in µM and ``intensity`` is viability relative
-  to the untreated control. ``experiment`` (biological replicate), ``replicate``
-  (technical replicate) and ``position`` are optional; any other column is
-  per-series metadata.
+  to the untreated control. ``screen``, ``culture`` (biological replicate), ``plate``,
+  ``date`` (ISO ``YYYY-MM-DD``), ``replicate`` (technical replicate), ``position`` and
+  ``assay`` are optional strings, ``duration_h`` (exposure in hours) and
+  ``seeding_density`` (cells per well) optional numbers; any other column is
+  per-series metadata. The former ``experiment`` column is now ``culture`` and is rejected.
 * ``published.parquet`` (response raw dir, optional): fits the dataset ships
   itself, keyed by ``sample`` and ``drug`` as in the wells. Every other column is
   a numeric metric and becomes the response layer ``<column>_published``.
@@ -28,7 +30,7 @@ through :func:`read`; the code that writes the files should call it before
 writing, so a broken export fails at once rather than in a later stage.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 import numpy as np
@@ -56,6 +58,7 @@ class _Schema:
         unique: Columns whose combination must not repeat.
         positive: Numeric columns that must be strictly positive.
         non_negative: Numeric columns that must not be negative.
+        renamed: Former column names, mapped to their new ones, that are rejected.
         extra: How the remaining columns are treated: kept as they are, required
             to be numeric metrics, or cast to string.
     """
@@ -68,6 +71,7 @@ class _Schema:
     unique: tuple[str, ...] = ()
     positive: tuple[str, ...] = ()
     non_negative: tuple[str, ...] = ()
+    renamed: dict[str, str] = field(default_factory=dict)
     extra: Literal["keep", "metrics", "strings"] = "keep"
 
 
@@ -76,8 +80,10 @@ SCHEMAS: dict[Kind, _Schema] = {
         file="wells.parquet",
         strings=("sample", "drug"),
         numbers=("concentration", "intensity"),
-        optional_strings=("experiment", "replicate", "position"),
+        optional_strings=("screen", "culture", "plate", "date", "replicate", "position", "assay"),
+        optional_numbers=("duration_h", "seeding_density"),
         positive=("concentration",),
+        renamed={"experiment": "culture"},
     ),
     "published": _Schema(file="published.parquet", strings=("sample", "drug"), extra="metrics"),
     "drugs": _Schema(
@@ -153,6 +159,10 @@ def validate(kind: Kind, frame: pd.DataFrame, *, source: str | None = None) -> p
     schema = SCHEMAS[kind]
     label = source or schema.file
     _require_columns(frame, (*schema.strings, *schema.numbers), label)
+    for old, new in schema.renamed.items():
+        if old in frame.columns:
+            msg = f"{label}: column '{old}' was renamed to '{new}'"
+            raise CurationError(msg)
 
     out = frame.copy()
     for column in schema.strings + _present(out, schema.optional_strings):

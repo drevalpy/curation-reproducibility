@@ -2,8 +2,10 @@
 
 A **series** is one dose-response series of one (sample, drug) on one plate: the wells a
 dataset's :class:`SeriesSpec` ``key`` columns group together. Each series becomes one
-replicate. An **experiment** is one independently seeded culture: the series of one experiment
-are technical replicates of each other, different experiments of a pair biological ones.
+replicate. A **culture** is one independently seeded culture: the series of one culture
+are technical replicates of each other, different cultures of a pair biological ones. Above the
+culture sits the **screen** (a campaign or batch), below the series the **plate**; ``date`` and the
+assay conditions (``assay``, ``duration_h``, ``seeding_density``) describe how the wells were made.
 
 The preparers keep the dataset's raw column names and describe them with a spec; :func:`to_wells`
 renames them into curate's input columns (:data:`WELL_COLUMNS`). Everything else about series -
@@ -18,7 +20,21 @@ import numpy as np
 import pandas as pd
 
 #: The columns ``curate()`` reads; every other column of a well table is per-series metadata.
-WELL_COLUMNS = ("sample", "drug", "concentration", "intensity", "experiment", "replicate", "position")
+WELL_COLUMNS = (
+    "sample",
+    "drug",
+    "concentration",
+    "intensity",
+    "screen",
+    "culture",
+    "plate",
+    "date",
+    "replicate",
+    "position",
+    "assay",
+    "duration_h",
+    "seeding_density",
+)
 
 _KEY_SEPARATOR = ":"
 
@@ -32,9 +48,15 @@ class SeriesSpec:
         drug: Column holding the native drug identifier.
         key: Columns that, with sample and drug, identify one series (e.g. a plate). Empty
             when every (sample, drug) is a single series.
-        experiment: Columns that, with sample and drug, identify one experiment (one independently
-            seeded culture). Series of the same experiment are technical replicates, different
-            experiments biological ones.
+        culture: Columns that, with sample and drug, identify one culture (one independently
+            seeded culture). Series of the same culture are technical replicates, different
+            cultures biological ones.
+        screen: Columns that identify the screen (campaign or batch) a culture belongs to.
+        plate: Columns that identify the physical plate of a series.
+        date: Column holding the date of the experiment (a datetime, or ISO or ``YYYYMMDD`` strings).
+        assay: Column holding the readout assay name. A preparer adds a constant column for a literature constant.
+        duration_h: Column holding the drug exposure time in hours.
+        seeding_density: Column holding the number of cells seeded per well.
         metadata: Experiment-level columns to carry into the replicate-fits table (lowercased).
         position: Column ordering the wells of a series, used to split repeat blocks. Without
             it repeated doses are always averaged.
@@ -43,16 +65,32 @@ class SeriesSpec:
     sample: str
     drug: str
     key: tuple[str, ...] = ()
-    experiment: tuple[str, ...] = ()
+    culture: tuple[str, ...] = ()
+    screen: tuple[str, ...] = ()
+    plate: tuple[str, ...] = ()
+    date: str | None = None
+    assay: str | None = None
+    duration_h: str | None = None
+    seeding_density: str | None = None
     metadata: tuple[str, ...] = ()
     position: str | None = None
 
     @property
     def columns(self) -> list[str]:
         """Every column :func:`to_wells` reads from the wells frame, in first-mention order."""
-        named = [self.sample, self.drug, "concentration", "intensity", *self.key, *self.experiment, *self.metadata]
-        if self.position is not None:
-            named.append(self.position)
+        single = (self.date, self.assay, self.duration_h, self.seeding_density, self.position)
+        named = [
+            self.sample,
+            self.drug,
+            "concentration",
+            "intensity",
+            *self.key,
+            *self.culture,
+            *self.screen,
+            *self.plate,
+            *(column for column in single if column is not None),
+            *self.metadata,
+        ]
         return list(dict.fromkeys(named))
 
 
@@ -68,11 +106,11 @@ class Wells(NamedTuple):
 def to_wells(wells: Wells) -> pd.DataFrame:
     """Rename a preparer's wells into curate's input columns.
 
-    The ``key`` columns are joined with ``:`` into ``replicate`` and the ``experiment`` columns
-    into ``experiment``; a missing part renders as an empty string and an integral float loses
-    its ``.0``. Specs without key or experiment columns leave that column out, which curate
-    reads as one series per pair or one experiment per pair. The metadata columns keep their
-    raw names.
+    The ``key`` columns are joined with ``:`` into ``replicate``, and the ``culture``, ``screen``
+    and ``plate`` columns likewise; a missing part renders as an empty string and an integral
+    float loses its ``.0``. ``date`` is written as ISO ``YYYY-MM-DD`` strings and ``duration_h``
+    and ``seeding_density`` as floats, missing values staying missing. Fields the spec does not
+    define are left out, which curate reads as absent. The metadata columns keep their raw names.
 
     Args:
         wells: A preparer's output.
@@ -89,12 +127,8 @@ def to_wells(wells: Wells) -> pd.DataFrame:
             "intensity": frame["intensity"].to_numpy(),
         }
     )
-    if spec.experiment:
-        out["experiment"] = _joined(frame, spec.experiment)
-    if spec.key:
-        out["replicate"] = _joined(frame, spec.key)
-    if spec.position is not None:
-        out["position"] = frame[spec.position].to_numpy()
+    for name, column in _spec_columns(frame, spec).items():
+        out[name] = column
     for column in spec.metadata:
         out[column] = frame[column].to_numpy()
     for column in out.columns:
@@ -105,6 +139,40 @@ def to_wells(wells: Wells) -> pd.DataFrame:
 def metadata_columns(wells: pd.DataFrame) -> list[str]:
     """The metadata columns of a well table: every column curate does not read itself."""
     return [column for column in wells.columns if column not in WELL_COLUMNS]
+
+
+def _spec_columns(frame: pd.DataFrame, spec: SeriesSpec) -> dict[str, pd.Series | pd.Categorical | np.ndarray]:
+    """The optional :data:`WELL_COLUMNS` the spec defines, in :data:`WELL_COLUMNS` order."""
+    columns: dict[str, pd.Series | pd.Categorical | np.ndarray] = {}
+    for name in ("screen", "culture", "plate"):
+        if parts := getattr(spec, name):
+            columns[name] = _joined(frame, parts)
+    if spec.date is not None:
+        columns["date"] = _iso_dates(frame[spec.date])
+    if spec.key:
+        columns["replicate"] = _joined(frame, spec.key)
+    if spec.position is not None:
+        columns["position"] = frame[spec.position].to_numpy()
+    if spec.assay is not None:
+        columns["assay"] = frame[spec.assay].to_numpy()
+    for name in ("duration_h", "seeding_density"):
+        if (column := getattr(spec, name)) is not None:
+            columns[name] = frame[column].to_numpy(dtype=float)
+    return columns
+
+
+def _iso_dates(values: pd.Series) -> pd.Series:
+    """*values* as ISO ``YYYY-MM-DD`` strings, missing (or unparsable) values kept missing.
+
+    Integers and digit strings are read as ``YYYYMMDD``.
+    """
+    plain = pd.Series(values.to_numpy(dtype=object), index=values.index)
+    compact = plain.map(lambda value: str(int(value)) if isinstance(value, int | float) and value == value else value)
+    is_compact = compact.map(lambda value: isinstance(value, str) and value.isdigit() and len(value) == 8)  # noqa: PLR2004
+    stamps = pd.to_datetime(compact.where(~is_compact), errors="coerce", utc=False)
+    stamps = stamps.fillna(pd.to_datetime(compact.where(is_compact), format="%Y%m%d", errors="coerce"))
+    days = stamps.dt.strftime("%Y-%m-%d")
+    return days.astype(object).where(stamps.notna(), None)
 
 
 def _joined(frame: pd.DataFrame, columns: tuple[str, ...]) -> pd.Categorical:

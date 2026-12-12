@@ -6,6 +6,7 @@ from series_helpers import number
 from upath import UPath
 
 from data_curation.response.prepare.gdsc import prepare_gdsc
+from data_curation.response.prepare.wells import metadata_columns, to_wells
 
 CONTROL_TAGS = {"negative_control_tag": "NC-1", "positive_control_tag": "B"}
 
@@ -198,5 +199,37 @@ class TestSeries:
     def test_plate_metadata_is_kept_per_series(self, write_raw) -> None:
         series = _series(write_raw(_plate(100, 1, DOSES)))
         row = series.iloc[0]
-        assert (row["barcode"], row["scan_id"], row["assay"], row["drugset_id"]) == ("100", "1", "Glo", "159")
+        assert (row["scan_id"], row["assay_code"], row["drugset_id"]) == ("1", "Glo", "159")
         assert row["tag"] == "L1-D10-S;L1-D11-S;L1-D12-S"
+
+
+def _to_wells(raw_dir: UPath) -> pd.DataFrame:
+    return to_wells(prepare_gdsc(raw_dir, **CONTROL_TAGS))
+
+
+class TestHierarchyAndConditions:
+    def test_screen_culture_plate_and_date_come_from_the_plate(self, write_raw) -> None:
+        wells = _to_wells(write_raw(_plate(100, 1, DOSES, DATE_CREATED="2011-04-03T23:00:00Z")))
+        assert set(wells["screen"]) == {"GDSC_SA"}
+        assert set(wells["culture"]) == {"1:2011-04-04"}
+        assert set(wells["plate"]) == {"100"}
+        assert set(wells["date"]) == {"2011-04-04"}
+        assert set(wells["seeding_density"]) == {250.0}
+
+    def test_a_glo_assay_is_celltiter_glo_and_other_codes_are_missing(self, write_raw) -> None:
+        """GDSC1's raw ``a`` and ``s`` codes are unverified, so they stay unnamed."""
+        wells = [*_plate(100, 1, DOSES), *_plate(200, 2, DOSES, ASSAY="a"), *_plate(300, 3, DOSES, ASSAY="s")]
+        out = _to_wells(write_raw(wells))
+        assert out.groupby("plate")["assay"].first().to_dict() == {"100": "CellTiter-Glo", "200": None, "300": None}
+
+    def test_a_three_day_duration_is_72_hours_and_gdsc2s_four_is_missing(self, write_raw) -> None:
+        wells = [*_plate(100, 1, DOSES, DURATION=3), *_plate(200, 2, DOSES, DURATION=4)]
+        out = _to_wells(write_raw(wells))
+        durations = out.groupby("plate")["duration_h"].first()
+        assert durations["100"] == 72.0
+        assert pd.isna(durations["200"])
+
+    def test_the_raw_condition_columns_stay_metadata_but_the_single_source_ones_do_not(self, write_raw) -> None:
+        columns = metadata_columns(_to_wells(write_raw(_plate(100, 1, DOSES))))
+        assert {"ASSAY_CODE", "DURATION", "DATE_CREATED", "SCAN_DATE", "CELL_ID"} <= set(columns)
+        assert not {"BARCODE", "RESEARCH_PROJECT", "SEEDING_DENSITY"} & set(columns)
