@@ -1,4 +1,6 @@
-"""The toy subsample keeps every gene of the drevalpy gene lists, on small literal sources."""
+"""The toy subsample keeps the drevalpy gene-list genes its source holds, on small literal sources."""
+
+import logging
 
 import anndata as ad
 import mudata as md
@@ -81,19 +83,33 @@ class TestRequiredGenes:
 
         assert genes == ["G2", "G1", "G5"]
 
-    def test_a_missing_gene_names_the_list_and_the_view(self) -> None:
+    def test_a_missing_gene_is_skipped_with_a_warning_naming_the_list_and_the_view(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
         lists = {"list_a": ["G1", "NOPE"], "list_b": ["G2"]}
 
-        with pytest.raises(CurationError, match=r"'gene_expression'.*'list_a' lacks 1 of 2 genes \(NOPE\)") as caught:
+        with caplog.at_level(logging.WARNING):
+            genes = required_genes("gene_expression", lists, pd.Index(GENES))
+
+        assert genes == ["G1", "G2"]
+        assert "'gene_expression' modality lacks 1 of 2 genes of drevalpy gene list 'list_a' (NOPE)" in caplog.text
+        assert "list_b" not in caplog.text
+
+    def test_the_warning_previews_only_the_first_missing_genes(self, caplog: pytest.LogCaptureFixture) -> None:
+        lists = {"big": ["G1", *(f"X{i}" for i in range(9))]}
+
+        with caplog.at_level(logging.WARNING):
             required_genes("gene_expression", lists, pd.Index(GENES))
 
-        assert "list_b" not in str(caught.value)
+        assert "lacks 9 of 10 genes of drevalpy gene list 'big' (X0, X1, X2, X3, X4, ...)" in caplog.text
 
-    def test_the_error_previews_only_the_first_missing_genes(self) -> None:
-        lists = {"big": [f"X{i}" for i in range(9)]}
+    def test_a_list_with_none_of_its_genes_names_the_list_and_the_view(self) -> None:
+        lists = {"list_a": ["NOPE", "NADA"], "list_b": ["G2"]}
 
-        with pytest.raises(CurationError, match=r"lacks 9 of 9 genes \(X0, X1, X2, X3, X4, \.\.\.\)"):
+        with pytest.raises(CurationError, match=r"'gene_expression' modality has none .* 'list_a' \(2 genes\)") as err:
             required_genes("gene_expression", lists, pd.Index(GENES))
+
+        assert "list_b" not in str(err.value)
 
     def test_no_lists_require_nothing(self) -> None:
         assert required_genes("response", {}, pd.Index(GENES)) == []
@@ -127,10 +143,18 @@ class TestBuildToy:
 
         assert list(toy.mod["gene_expression"].var_names) == ["G8", "G9", "G10"]
 
-    def test_a_gene_the_source_lacks_fails_naming_the_list(self) -> None:
+    def test_a_gene_the_source_lacks_is_left_out_and_the_rest_kept(self) -> None:
         source = _source([gene for gene in GENES if gene != "G5"])
 
-        with pytest.raises(CurationError, match=r"'list_b' lacks 1 of 2 genes \(G5\)"):
+        kept = set(subsample_toy.build_toy(source, TOY_PARAMS, LISTS).mod["gene_expression"].var_names)
+
+        assert {"G1", "G2"} <= kept
+        assert "G5" not in kept
+
+    def test_a_list_the_source_has_none_of_fails_naming_the_list(self) -> None:
+        source = _source([gene for gene in GENES if gene not in {"G1", "G5"}])
+
+        with pytest.raises(CurationError, match=r"none of the genes of drevalpy gene lists 'list_b' \(2 genes\)"):
             subsample_toy.build_toy(source, TOY_PARAMS, LISTS)
 
     def test_the_response_modality_is_not_touched_by_the_lists(self) -> None:

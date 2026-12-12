@@ -14,11 +14,13 @@ structurally complete: every split mode drevalpy offers has to work on it, so
   training pair on *any* NaN feature;
 * on top of that ranking every view keeps all genes of the gene lists drevalpy
   ships for it, so a preset that names a list works on the toy dataset
-  unchanged. A list gene the source lacks is an error, not a silent gap.
+  unchanged. As in drevalpy's gene-list featurizers, a list gene the source lacks is
+  logged and skipped; a list with none of its genes in the source is an error.
 
 Every tie is broken deterministically, so the stage output is reproducible.
 """
 
+import logging
 from collections.abc import Mapping, Sequence
 
 import anndata as ad
@@ -27,10 +29,12 @@ import pandas as pd
 
 from data_curation.core.errors import CurationError
 
+logger = logging.getLogger(__name__)
+
 # Global obs column carrying the tissue label, written by MuData assembly.
 TISSUE_COLUMN = "tissue"
 
-# How many missing genes of a gene list an error message names.
+# How many missing genes of a gene list a warning or error message names.
 _MISSING_PREVIEW = 5
 
 # Response var columns used to qualify a drug.
@@ -202,34 +206,52 @@ def top_variance_features(adata: ad.AnnData, n_features: int) -> list[str]:
 
 
 def required_genes(view: str, gene_lists: Mapping[str, Sequence[str]], available: pd.Index) -> list[str]:
-    """Return every gene of the given lists, checking the source holds all of them.
+    """Return the genes of the given lists that the source holds.
+
+    A list gene the source lacks is skipped with a warning naming the list, its missing count and
+    the first few genes, as drevalpy's gene-list featurizers do with a view that lacks some genes.
 
     Args:
-        view: Name of the modality the lists belong to, for the error message.
+        view: Name of the modality the lists belong to, for the messages.
         gene_lists: Genes per gene-list name for this view.
         available: Feature names of the source modality.
 
     Returns:
-        The genes of all lists, each once, in first-appearance order.
+        The genes of all lists present in the source, each once, in first-appearance order.
 
     Raises:
-        CurationError: If any list names a gene the source modality lacks. The message
-            names every affected list, its missing count and the first few genes.
+        CurationError: If a list has none of its genes in the source. The message names every
+            such list.
     """
     present = set(available)
-    problems: list[str] = []
+    empty: list[str] = []
     for name, genes in gene_lists.items():
-        missing = [gene for gene in dict.fromkeys(genes) if gene not in present]
-        if missing:
-            preview = ", ".join(missing[:_MISSING_PREVIEW]) + (", ..." if len(missing) > _MISSING_PREVIEW else "")
-            problems.append(f"'{name}' lacks {len(missing)} of {len(set(genes))} genes ({preview})")
-    if problems:
+        unique = list(dict.fromkeys(genes))
+        missing = [gene for gene in unique if gene not in present]
+        if len(missing) == len(unique) and unique:
+            empty.append(f"'{name}' ({len(unique)} genes)")
+        elif missing:
+            logger.warning(
+                "The source dataset's '%s' modality lacks %d of %d genes of drevalpy gene list '%s' (%s); "
+                "the toy dataset keeps the others.",
+                view,
+                len(missing),
+                len(unique),
+                name,
+                _preview(missing),
+            )
+    if empty:
         msg = (
-            f"The source dataset's '{view}' modality misses genes of drevalpy gene lists, so the toy dataset "
-            f"could not hold them: {'; '.join(problems)}. Pick a source that has them or fix the lists."
+            f"The source dataset's '{view}' modality has none of the genes of drevalpy gene lists "
+            f"{', '.join(empty)}. Pick a source that has them or fix the lists."
         )
         raise CurationError(msg)
-    return list(dict.fromkeys(gene for genes in gene_lists.values() for gene in genes))
+    return list(dict.fromkeys(gene for genes in gene_lists.values() for gene in genes if gene in present))
+
+
+def _preview(genes: Sequence[str]) -> str:
+    """Join the first few genes, with an ellipsis when there are more."""
+    return ", ".join(genes[:_MISSING_PREVIEW]) + (", ..." if len(genes) > _MISSING_PREVIEW else "")
 
 
 def select_features(adata: ad.AnnData, n_features: int, required: Sequence[str]) -> list[str]:
