@@ -46,7 +46,7 @@ def _prepare(raw_dir: UPath) -> pd.DataFrame:
 
 def _series(raw_dir: UPath) -> pd.DataFrame:
     wells = prepare_beataml(raw_dir)
-    return number(wells).series
+    return number(wells)[1]
 
 
 def _doses(**overrides) -> list[dict]:

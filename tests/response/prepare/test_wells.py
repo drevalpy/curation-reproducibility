@@ -13,7 +13,7 @@ SPEC = SeriesSpec(
     drug="compound",
     key=("barcode", "slot"),
     culture=("stock",),
-    metadata=("barcode", "DATE"),
+    metadata=("barcode", "STAMP"),
     position="pos",
 )
 
@@ -29,7 +29,7 @@ def _frame(**overrides) -> pd.DataFrame:
             "slot": [4.0, np.nan],
             "stock": ["s", "s"],
             "pos": [3, 7],
-            "DATE": ["2020-01-01", "2020-01-01"],
+            "STAMP": ["2020-01-01", "2020-01-01"],
         }
     )
     return frame.assign(**overrides)
@@ -38,8 +38,8 @@ def _frame(**overrides) -> pd.DataFrame:
 class TestToWells:
     def test_columns_are_curates_then_the_raw_metadata(self) -> None:
         wells = to_wells(Wells(_frame(), SPEC))
-        assert list(wells.columns) == [*FULL_COLUMNS, "barcode", "DATE"]
-        assert metadata_columns(wells) == ["barcode", "DATE"]
+        assert list(wells.columns) == [*FULL_COLUMNS, "barcode", "STAMP"]
+        assert metadata_columns(wells) == ["barcode", "STAMP"]
 
     def test_key_columns_are_joined_into_the_replicate_label(self) -> None:
         wells = to_wells(Wells(_frame(), SPEC))
@@ -56,10 +56,10 @@ class TestToWells:
         frame = _frame(cell=[906, "ACH-1"])
         wells = to_wells(Wells(frame, SPEC))
         assert wells["sample"].tolist() == ["906", "ACH-1"]
-        assert wells["DATE"].tolist() == ["2020-01-01", "2020-01-01"]
+        assert wells["STAMP"].tolist() == ["2020-01-01", "2020-01-01"]
 
-        wells = to_wells(Wells(_frame(DATE=[102720, "102721"], barcode=[None, "P1"]), SPEC))
-        assert wells["DATE"].tolist() == ["102720", "102721"]
+        wells = to_wells(Wells(_frame(STAMP=[102720, "102721"], barcode=[None, "P1"]), SPEC))
+        assert wells["STAMP"].tolist() == ["102720", "102721"]
         assert wells["barcode"].tolist() == [None, "P1"]
         wells.to_parquet(tmp_path / "wells.parquet", index=False)
 
@@ -78,7 +78,7 @@ class TestToWells:
         assert wells["plate"].astype(str).tolist() == ["P1", "P1"]
 
     def test_dates_are_iso_strings_whatever_their_input_form(self) -> None:
-        spec = SeriesSpec(sample="cell", drug="compound", date="DATE")
+        spec = SeriesSpec(sample="cell", drug="compound", date="STAMP")
         for raw in (
             ["2020-01-31", None],
             [20200131, np.nan],
@@ -87,7 +87,7 @@ class TestToWells:
             pd.to_datetime(["2020-01-31", None]),
             ["2020-01-31T23:00:00", "garbage"],
         ):
-            wells = to_wells(Wells(_frame(DATE=raw), spec))
+            wells = to_wells(Wells(_frame(STAMP=raw), spec))
             assert wells["date"].tolist() == ["2020-01-31", None]
 
     def test_assay_is_kept_and_the_numeric_conditions_are_floats(self) -> None:
@@ -132,13 +132,11 @@ class TestToWells:
                 "slot": [1] * 5,
                 "stock": ["s"] * 5,
                 "pos": range(5),
-                "DATE": ["x"] * 5,
+                "STAMP": ["x"] * 5,
             }
         )
         wells = to_wells(Wells(frame, SPEC))
-        # Shim until drevalpy is pinned to the v2 contract (package P8).
         metadata = metadata_columns(wells)
-        wells = wells.rename(columns={"culture": "experiment"})
 
         adata = curate(wells, metadata=metadata, max_workers=1, fit_speed="fast")
 

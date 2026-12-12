@@ -25,6 +25,9 @@ KEY = "replicate_fits"
 #: Canonical drug column, matching the response ``var`` index name.
 DRUG_COLUMN = "pubchem_id"
 
+#: The categorical text column of the pooled-range code, whose three categories are part of the schema.
+IC50_RANGE_COLUMN = "ic50_range"
+
 
 def canonicalize(table: pd.DataFrame, sample_map: pd.Series, drug_map: pd.Series) -> pd.DataFrame:
     """Re-key the table on canonical identifiers and drop rows whose sample or drug is unresolved.
@@ -54,8 +57,11 @@ def restrict(table: pd.DataFrame, samples: pd.Index, drugs: pd.Index) -> pd.Data
 
 
 def _without_unused_categories(table: pd.DataFrame) -> pd.DataFrame:
-    """Drop the categories no row uses any more."""
+    """Drop the categories no row uses any more, except those of ``ic50_range``.
+
+    ``ic50_range`` keeps drevalpy's fixed ordered categories (below, within, above) whichever are used.
+    """
     for column in table.columns:
-        if isinstance(table[column].dtype, pd.CategoricalDtype):
+        if column != IC50_RANGE_COLUMN and isinstance(table[column].dtype, pd.CategoricalDtype):
             table[column] = table[column].cat.remove_unused_categories()
     return table

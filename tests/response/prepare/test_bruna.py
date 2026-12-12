@@ -50,7 +50,7 @@ def _prepare(raw_dir: UPath) -> pd.DataFrame:
 
 def _series(raw_dir: UPath) -> pd.DataFrame:
     wells = prepare_bruna(raw_dir)
-    return number(wells).series
+    return number(wells)[1]
 
 
 class TestViability:

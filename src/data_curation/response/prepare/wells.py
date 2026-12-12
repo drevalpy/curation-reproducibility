@@ -9,7 +9,7 @@ assay conditions (``assay``, ``duration_h``, ``seeding_density``) describe how t
 
 The preparers keep the dataset's raw column names and describe them with a spec; :func:`to_wells`
 renames them into curate's input columns (:data:`WELL_COLUMNS`). Everything else about series -
-labels, repeat-block splitting, averaging, ``min_doses``, the replicate numbering - is curate's
+labels, repeat-block splitting, averaging, ``min_concentrations``, the replicate numbering - is curate's
 (``drevalpy.curation._series``), so this repository and a user's own screen are curated alike.
 """
 

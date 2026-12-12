@@ -81,6 +81,9 @@ nextflow run drevalpy/curate -r <execution.revision> -latest \
 	--input data/04_response/wells/<dataset>.parquet --replicate_fits ... -resume
 ```
 
+The pipeline's `--min_concentrations` (formerly `--min_doses`) is set from
+`replicates.min_concentrations` in `config/processing.yaml`.
+
 `execution.revision` in `config/processing.yaml` pins a commit of drevalpy/curate,
 and that commit pins the container with drevalpy and CurveCurator. The revision is
 a DVC param, so changing it marks every fit stale. To try a pipeline change, push
@@ -160,34 +163,72 @@ models should standardize it per dataset.
 ## Replicates
 
 A replicate is one dose series of a sample and a drug on one plate. The `response`
-modality holds one pooled curve per sample and drug, fitted on all of its wells.
+modality holds one pooled curve per sample and drug, fitted on all of its eligible series.
 It also holds every series fitted on its own, in `response.uns["replicate_fits"]`,
-one row per series. Series with fewer than 4 distinct doses are not fitted.
+one row per series. Series with fewer than 4 distinct concentrations
+(`replicates.min_concentrations` in `config/processing.yaml`) are not fitted and
+stay in the table with status `too_few_doses`.
 
-Replicates are nested. An experiment is one independently seeded culture of a
-sample. Series within one experiment are technical replicates. Different
-experiments of the same pair are biological replicates.
+Replicates form a hierarchy, from the top: the `screen` (a campaign or batch), the
+`culture` (one independently seeded culture of a sample), the `plate`, and the series
+itself. Series within one culture are technical replicates. Different cultures of the
+same pair are biological replicates. `date` is the day the culture was seeded or the
+experiment ran. The assay conditions `assay`, `duration_h` (exposure in hours) and
+`seeding_density` (cells per well) are carried per series. A level the dataset does
+not record stays empty.
 
-| Dataset | One experiment | Technical replicates in it |
-| --- | --- | --- |
-| GDSC1, GDSC2 | one cell line stock (`CELL_ID`) seeded on one day | plates, libraries and slots |
-| CTRPv2 | `experiment_id` | assay plates |
-| PRISM_19Q4, PRISM_20Q2 | `compound_plate` and cell-line pool | replicate detection plates |
-| BeatAML2 | run and specimen | panels, plates and native replicates |
-| PDX_Bruna | the PDTC | plates |
-| CCLE, CTRPv1 | the published, aggregated series | none |
+| Dataset | `screen` | `culture` | `plate` | `date` | Conditions |
+| --- | --- | --- | --- | --- | --- |
+| GDSC1, GDSC2 | `RESEARCH_PROJECT` | cell line stock (`CELL_ID`) seeded on one day | `BARCODE` | the seeding day (UK time) | CellTiter-Glo only where `ASSAY` is `Glo`; 72 h where `DURATION` is 3 (days); `SEEDING_DENSITY` |
+| CTRPv2 | `run_id` | `experiment_id` | `assay_plate_barcode` | earliest `experiment_date` | CellTiter-Glo, 72 h, `cells_per_well` |
+| PRISM_19Q4, PRISM_20Q2 | `screen_id` | `compound_plate` and cell-line pool | `detection_plate` | empty | PRISM assay, 120 h, 1,250 cells |
+| BeatAML2 | empty | run and specimen | run, panel and plate number | empty | MTS, 72 h, 10,000 cells |
+| PDX_Bruna | empty | the PDTC `ID` | `BARCODE` | empty | CellTiter-Glo, 144 h, density empty |
+| CCLE, CTRPv1 | empty | empty | empty | empty | CTRPv1 only: CellTiter-Glo, 72 h |
 
-The main columns of `replicate_fits`:
+CCLE and CTRPv1 publish aggregated series, so every pair is a single series with no
+hierarchy. BeatAML2 and PDX_Bruna have no screen or date column. PRISM has no date,
+and its culture is inferred: the data names the compound plate and the cell-line pool,
+and the culture is their combination. Some raw codes could not be checked against a
+publication and are kept raw rather than interpreted: GDSC1's assay codes `a` and `s`
+(the assay stays empty, the code is kept in `ASSAY_CODE`), GDSC2's `DURATION` of 4
+(the duration stays empty), BeatAML2's `time_of_read`, and the PRISM triplicate culture.
+
+The columns of `replicate_fits`, in order:
 
 | Column | Meaning |
 | --- | --- |
 | `sample_id`, `pubchem_id` | the identifiers of the response `obs` and `var` |
 | `native_sample`, `native_drug` | the dataset's own identifiers |
-| `biological_replicate`, `technical_replicate` | the replicate's position in the hierarchy |
-| `n_doses` | the number of distinct doses |
+| `replicate`, `series_key` | the series' number within its pair and its label |
+| `screen`, `culture`, `plate`, `date` | the series' place in the hierarchy |
+| `biological_replicate`, `technical_replicate` | one number per culture of the pair, and one per series within its culture |
+| `assay`, `duration_h`, `seeding_density` | the assay conditions |
+| `n_doses` | the number of distinct concentrations |
+| `in_pooled_fit` | whether the series entered the pooled fit of its pair |
 | `source` | `replicate` for its own fit. `pooled` if the pair has a single series, copied from the pooled curve. |
 | `status` | `fitted`, `fit_failed` or `too_few_doses` |
-| `pEC50` to `back_error` | the 22 curve metrics of the response modality, NaN unless fitted |
+| `pEC50` to `auc_error` | the curve metrics of the response modality, including the ranges and `cov_*`, NaN unless fitted (`min_concentration` and `max_concentration` are always set) |
+| further columns | the dataset's per-series metadata |
+
+In this table `ic50_range` is text (`below`, `within`, `above`); the response layer holds its code.
+
+### Response layers
+
+Besides `pEC50`, `EC50`, `IC50`, `LN_IC50` and the goodness-of-fit metrics, the
+`response` layers hold:
+
+| Layer | Meaning |
+| --- | --- |
+| `min_concentration`, `max_concentration` | the tested concentration range in µM, the widest over the pair's eligible series |
+| `ic50_range` | whether the IC50 is censored by the range: -1 below the lowest tested concentration, 0 within the range, 1 above the highest. Defined for every fitted curve, also where the IC50 is NaN because the curve never reaches 50%. |
+| `ln_ic50_error`, `auc_error` | delta-method standard errors of `LN_IC50` and the AUC |
+| `pec50_error`, `slope_error`, `front_error`, `back_error` | the standard errors of the four curve parameters |
+| `cov_pec50_slope`, `cov_pec50_front`, `cov_pec50_back`, `cov_slope_front`, `cov_slope_back`, `cov_front_back` | the off-diagonal parameter covariances; the diagonal is the square of the `*_error` layers |
+| `n_series`, `n_cultures`, `n_plates`, `n_screens` | how many eligible series, and distinct cultures, plates and screens among them, each pooled curve was fitted from; NaN where the dataset records no such level |
+
+`harmonize_response` refuses curves without the `min_concentration` layer: they were
+fitted by an older drevalpy/curate and `fit_curves@<dataset>` has to be re-run.
 
 ## Curation decisions
 
@@ -265,7 +306,7 @@ contract is defined and checked in `src/data_curation/core/standard.py`; call
 
 | File | Directory | One row per | Columns |
 | --- | --- | --- | --- |
-| `wells.parquet` | `data/01_raw/response/<dataset>/` | well | `sample`, `drug`, `concentration` (µM), `intensity` (viability relative to the untreated control), optional `experiment` (biological replicate), `replicate` (technical replicate), `position`, and any metadata |
+| `wells.parquet` | `data/01_raw/response/<dataset>/` | well | `sample`, `drug`, `concentration` (µM), `intensity` (viability relative to the untreated control), optional `culture` (biological replicate, formerly `experiment`), `replicate` (technical replicate), `screen`, `plate`, `date` (`YYYY-MM-DD`), `position`, `assay`, `duration_h` (hours), `seeding_density` (cells per well), and any metadata |
 | `published.parquet` (optional) | same | published fit | `sample`, `drug` and numeric metrics, each becoming the response layer `<metric>_published` |
 | `drugs.parquet` | same | drug | `drug`, `drug_name` for the PubChem lookup, optional `pubchem_id` and `smiles` |
 | `samples.parquet` | same | sample | `sample_id`, `tissue` and further metadata |

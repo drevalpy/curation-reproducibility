@@ -20,7 +20,6 @@ from dataclasses import dataclass, field
 import mudata as md
 import numpy as np
 import pandas as pd
-from drevalpy.curation import Status
 from upath import UPath
 
 from data_curation.core import layout
@@ -33,6 +32,9 @@ md.set_options(pull_on_update=False)
 ASSEMBLED_DIR = layout.ASSEMBLED
 RESPONSE_KEY = "response"
 TISSUE_COLUMN = "tissue"
+#: The ``status`` value of a fitted series in drevalpy's replicate-fits table (``Status.FITTED`` of
+#: ``drevalpy.curation._curvecurator``, which is private, so it is repeated here).
+FITTED_STATUS = "fitted"
 
 
 @dataclass(frozen=True)
@@ -101,7 +103,7 @@ def replicate_counts(table: pd.DataFrame | None) -> ReplicateCounts:
         return ReplicateCounts()
     pair = [layout.SAMPLE_INDEX_NAME, replicate_fits.DRUG_COLUMN]
     fitted = table.loc[
-        (table["status"].astype(str) == Status.FITTED).to_numpy(),
+        (table["status"].astype(str) == FITTED_STATUS).to_numpy(),
         [*pair, "biological_replicate"],
     ]
     fitted = fitted.assign(**{column: fitted[column].astype(str) for column in pair})

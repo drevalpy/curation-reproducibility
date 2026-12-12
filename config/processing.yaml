@@ -13,7 +13,7 @@ toy:
 # curation._series numbers them. Series with fewer distinct doses are not fitted: on its own a
 # curve needs at least 4 non-missing values.
 replicates:
-  min_doses: 4
+  min_concentrations: 4
 
 # The drevalpy/curate pipeline fits every curve with OLS; fit_speed is its only fit option.
 curvecurator:
@@ -27,7 +27,7 @@ curvecurator:
 execution:
   backend: local
   pipeline: "drevalpy/curate"
-  revision: "74c0089c5e205f8768b40f5e9f26635c733d0854"
+  revision: "86a699e7a78baab4497b47a4b8df971eb93a1c67"
   max_curves_per_job: 1000
 
 pubchem:

@@ -26,7 +26,7 @@ from data_curation.response.pipeline import (
     well_metadata,
 )
 
-OPTIONS = FitOptions(min_doses=4, fit_speed="fast", max_chunk_size=7)
+OPTIONS = FitOptions(min_concentrations=4, fit_speed="fast", max_chunk_size=7)
 EXECUTION = {"backend": "local", "pipeline": "drevalpy/curate", "revision": "abc123"}
 REPO_CONFIG_DIR = NEXTFLOW_CONFIG_DIR.absolute()
 
@@ -147,7 +147,7 @@ class TestNextflowCommand:
         assert cmd[cmd.index("--input") + 1] == "/d/wells.parquet"
         assert cmd[cmd.index("--outdir") + 1] == "/l/results"
         assert "--replicate_fits" in cmd
-        assert cmd[cmd.index("--min_doses") + 1] == "4"
+        assert cmd[cmd.index("--min_concentrations") + 1] == "4"
         assert cmd[cmd.index("--fit_speed") + 1] == "fast"
         assert cmd[cmd.index("--max_chunk_size") + 1] == "7"
         assert cmd[-1] == "-resume"
@@ -239,7 +239,7 @@ def test_the_pinned_pipeline_fits_a_tiny_screen(pinned_execution: dict, repo: UP
     output = fit_dataset(
         "TOY",
         normalize=False,
-        options=FitOptions(min_doses=4, fit_speed="fast", max_chunk_size=1),
+        options=FitOptions(min_concentrations=4, fit_speed="fast", max_chunk_size=1),
         execution=pinned_execution,
         environ=environ,
     )
@@ -248,3 +248,5 @@ def test_the_pinned_pipeline_fits_a_tiny_screen(pinned_execution: dict, repo: UP
     assert sorted(adata.obs_names) == ["CL_0", "CL_1"]
     assert list(adata.var_names) == ["DrugX"]
     assert "replicate_fits" in adata.uns
+    assert {"min_concentration", "ic50_range", "n_series"} <= set(adata.layers)
+    assert {"culture", "in_pooled_fit"} <= set(adata.uns["replicate_fits"].columns)

@@ -22,7 +22,7 @@ def _write_wells(raw_dir: UPath, wells: list[tuple]) -> None:
 
 
 def _series(wells) -> pd.DataFrame:
-    return number(wells).series
+    return number(wells)[1]
 
 
 @pytest.fixture

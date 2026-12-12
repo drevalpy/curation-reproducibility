@@ -52,8 +52,12 @@ def _replicate_fits() -> pd.DataFrame:
     table["biological_replicate"] = 0
     table["technical_replicate"] = 0
     table["n_doses"] = 8
+    table["duration_h"] = np.nan
+    table["seeding_density"] = np.nan
+    table["in_pooled_fit"] = True
     for metric in METRICS:
         table[metric] = 1.0
+    table["ic50_range"] = 0.0
     return to_schema(table)
 
 

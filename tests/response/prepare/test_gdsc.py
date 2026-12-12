@@ -84,7 +84,7 @@ def _prepare(raw_dir: UPath, tags: dict[str, str] = CONTROL_TAGS) -> pd.DataFram
 
 def _series(raw_dir: UPath) -> pd.DataFrame:
     wells = prepare_gdsc(raw_dir, **CONTROL_TAGS)
-    return number(wells).series
+    return number(wells)[1]
 
 
 def _replicates(raw_dir: UPath) -> list[list]:
@@ -194,7 +194,7 @@ class TestSeries:
             *_plate(200, 2, DOSES, DATE_CREATED="2011-04-04T09:00:00Z"),
         ]
         series = _series(write_raw(wells))
-        assert series["experiment"].tolist() == ["1:2011-04-04", "1:2011-04-04"]
+        assert series["culture"].tolist() == ["1:2011-04-04", "1:2011-04-04"]
 
     def test_plate_metadata_is_kept_per_series(self, write_raw) -> None:
         series = _series(write_raw(_plate(100, 1, DOSES)))

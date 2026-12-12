@@ -47,6 +47,9 @@ UNMAPPED_FAILURE_FRACTION = 0.10
 #: that wrote it.
 VAR_INDEX_NAME = "pubchem_id"
 
+#: A layer every current drevalpy/curate fit has; its absence marks curves from an older version.
+STALE_FIT_LAYER = "min_concentration"
+
 #: The measure the fitted curves hold in ``X``; every other metric is a layer.
 CURVES_X_COLUMN = "pEC50"
 
@@ -77,7 +80,16 @@ def harmonize(
         PubChem CID, with ``canonical_smiles`` attached, ``cell_line_name`` for
         the cell-line datasets, and the re-keyed replicate-fits table. ``X`` still
         holds :data:`CURVES_X_COLUMN`; :func:`use_as_x` changes that.
+
+    Raises:
+        CurationError: If the curves lack the ``min_concentration`` layer, i.e. an older
+            drevalpy/curate fitted them.
     """
+    if STALE_FIT_LAYER not in curves.layers:
+        raise CurationError(
+            f"The fitted curves have no '{STALE_FIT_LAYER}' layer: they were fitted by an older drevalpy/curate. "
+            "Re-run fit_curves@<dataset> (with the current execution.revision) before harmonizing."
+        )
     table = curves.uns.get(KEY)
     sample_natives = curves.obs_names
     drug_natives = curves.var_names
