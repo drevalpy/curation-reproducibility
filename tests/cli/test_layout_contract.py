@@ -56,7 +56,7 @@ def _layout_paths() -> dict[str, str]:
     }
 
 
-_OMICS_KINDS = ("transcriptomics", "mutations", "cnv", "proteomics")
+_OMICS_KINDS = ("transcriptomics", "transcriptomics_microarray", "mutations", "cnv", "proteomics")
 
 
 class TestLayoutContract:

@@ -4,8 +4,8 @@
 # dvc.yaml tracks those via file-scoped params: blocks.
 
 # Datasets with the full omics complement: mutations, cnv and proteomics from the
-# shared Cell Model Passports downloads, transcriptomics and methylation from their
-# screen's own release (the `omics` mapping of each dataset in config/sources.yaml).
+# shared Cell Model Passports downloads, transcriptomics and methylation as the
+# `omics` mapping of each dataset in config/sources.yaml names them.
 cmp_datasets:
   - CCLE
   - CTRPv1
@@ -13,8 +13,9 @@ cmp_datasets:
   - GDSC1
   - GDSC2
 
-# Of those, the datasets taking transcriptomics and methylation from GDSC's release
-# (the `gdsc` block of config/sources.yaml) ...
+# Of those, the datasets taking methylation and the microarray expression
+# (transcriptomics_microarray) from GDSC's release (the `gdsc` block of
+# config/sources.yaml), and transcriptomics from the Cell Model Passports RNA-seq ...
 gdsc_omics_datasets:
   - GDSC1
   - GDSC2

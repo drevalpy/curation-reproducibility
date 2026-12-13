@@ -1,8 +1,10 @@
 """Process raw transcriptomics data into a standardized AnnData file.
 
 Handles dataset-specific processing:
-- GDSC1/GDSC2 (``omics.transcriptomics: gdsc``): the GDSC1000 RMA-normalised
-  microarray expression, keyed by COSMIC ID; see ``transcriptomics/gdsc.py``.
+- GDSC1/GDSC2 (``omics.transcriptomics: cell_model_passports``): the Cell Model
+  Passports RNA-seq, log2(TPM+1) as ``X`` with the expected counts as a layer, keyed
+  by SIDM ID; see ``transcriptomics/cmp.py``. Their GDSC1000 microarray is the
+  separate ``transcriptomics_microarray`` modality (``process_microarray.py``).
 - CCLE/CTRPv1/CTRPv2 (``omics.transcriptomics: ccle``): the Broad's CCLE 2019
   RNA-seq, log2(TPM+1) as ``X`` with the read counts as a layer, keyed by CCLE
   name; see ``transcriptomics/ccle.py``.
@@ -30,7 +32,7 @@ from data_curation.core.errors import CurationError
 from data_curation.omics.transcriptomics.beataml import process_beataml_transcriptomics
 from data_curation.omics.transcriptomics.bruna import process_bruna_transcriptomics
 from data_curation.omics.transcriptomics.ccle import process_ccle_transcriptomics
-from data_curation.omics.transcriptomics.gdsc import process_gdsc_transcriptomics
+from data_curation.omics.transcriptomics.cmp import process_cmp_transcriptomics
 from data_curation.omics.transcriptomics.prism import process_prism_transcriptomics
 from data_curation.omics.transcriptomics.standard import process_standard_transcriptomics
 
@@ -44,10 +46,11 @@ PROCESSORS: dict[str, Callable[[UPath], ad.AnnData]] = {
 }
 
 #: Processors of the shared sources a dataset can name in ``omics.transcriptomics``
-#: (``config/sources.yaml``), called with the source's raw directory and the model list.
-SHARED_PROCESSORS: dict[str, Callable[[UPath, UPath], ad.AnnData]] = {
-    "ccle": process_ccle_transcriptomics,
-    "gdsc": process_gdsc_transcriptomics,
+#: (``config/sources.yaml``), with the source's download kind they read; called with
+#: that kind's raw directory and the model list.
+SHARED_PROCESSORS: dict[str, tuple[str, Callable[[UPath, UPath], ad.AnnData]]] = {
+    "ccle": ("transcriptomics", process_ccle_transcriptomics),
+    "cell_model_passports": ("rnaseq", process_cmp_transcriptomics),
 }
 
 #: Unit of the counts layer of a standard dataset without ``counts_unit`` in its config.
@@ -68,7 +71,8 @@ def main(dataset: str) -> None:
         counts_unit = str(config.get("counts_unit", DEFAULT_STANDARD_COUNTS_UNIT))
         adata = process_standard_transcriptomics(layout.raw_dir("transcriptomics", dataset), counts_unit)
     elif (source := omics_source(dataset, "transcriptomics")) in SHARED_PROCESSORS:
-        adata = SHARED_PROCESSORS[source](layout.source_raw(source, "transcriptomics"), cmp_model_list_path())
+        kind, processor = SHARED_PROCESSORS[source]
+        adata = processor(layout.source_raw(source, kind), cmp_model_list_path())
     elif dataset in PROCESSORS:
         adata = PROCESSORS[dataset](layout.raw_dir("transcriptomics", dataset))
     else:

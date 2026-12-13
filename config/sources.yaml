@@ -41,10 +41,12 @@ drug_ontology:
 # them, plus `keep` (globs of the extracted files the pipeline reads; the rest is
 # pruned). known_hash is the hash of the file at `url`, i.e. the archive for a .zip.
 #
-# As in drevalpy v1 (github.com/daisybio/preprocess_drp_data), gene expression and
-# methylation come from each screen's own omics release - GDSC's for GDSC1/2, the
-# Broad's CCLE release for CCLE and CTRPv1/v2 - and mutations, CNV and proteomics
-# from Cell Model Passports for all five.
+# As in drevalpy v1 (github.com/daisybio/preprocess_drp_data), methylation comes
+# from each screen's own omics release - GDSC's for GDSC1/2, the Broad's CCLE
+# release for CCLE and CTRPv1/v2 - and mutations, CNV and proteomics from Cell
+# Model Passports for all five. Gene expression is the CCLE release's RNA-seq for
+# CCLE and CTRPv1/v2 and the Cell Model Passports RNA-seq for GDSC1/2, which also
+# keep GDSC's own microarray as `transcriptomics_microarray`.
 
 # Cell Model Passports: mutations, CNV, proteomics, and the model list that maps
 # every cell-line identifier (SIDM, COSMIC, CCLE name, DepMap ID) to Cellosaurus.
@@ -53,6 +55,14 @@ cell_model_passports:
     url: "https://cog.sanger.ac.uk/cmp/download/model_list_20260811.csv"
     known_hash: "sha256:f3f5fb866f51d9cf6f89b92da0e9dcb21446b441e5caf8b9220b0031bbc95048"
     fname: "model_list.csv"
+  rnaseq:
+    # RNA-seq of the Sanger and Broad lines, re-processed together by CMP; the
+    # GDSC1/GDSC2 gene expression.
+    url: "https://cog.sanger.ac.uk/cmp/download/rnaseq_merged_20260323.zip"
+    known_hash: "sha256:d2a6acd70647cc4098a990cdedaca564c74411a87385b6f0d33e8081ce27b4c9"
+    keep:
+      - "*rsem_tpm*"
+      - "*expected_count*"
   gene_identifiers:
     # HGNC, Ensembl and Entrez IDs of every gene CMP uses. The GDSC and CCLE
     # expression files predate many HGNC renames; their genes take the CMP symbol
@@ -189,7 +199,8 @@ datasets:
         - "*meta.per_compound*"
   GDSC1:
     omics:
-      transcriptomics: gdsc
+      transcriptomics: cell_model_passports
+      transcriptomics_microarray: gdsc
       methylation: gdsc
       mutations: cell_model_passports
       cnv: cell_model_passports
@@ -209,7 +220,8 @@ datasets:
         - "*public_raw_data*"
   GDSC2:
     omics:
-      transcriptomics: gdsc
+      transcriptomics: cell_model_passports
+      transcriptomics_microarray: gdsc
       methylation: gdsc
       mutations: cell_model_passports
       cnv: cell_model_passports

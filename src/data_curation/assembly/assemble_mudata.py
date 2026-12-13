@@ -28,6 +28,7 @@ md.set_options(pull_on_update=False)
 
 OMICS_MODALITY_MAP: dict[str, str] = {
     "transcriptomics": "gene_expression",
+    "transcriptomics_microarray": "gene_expression_microarray",
     "mutations": "mutations",
     "cnv": "copy_number_variation_gistic",
     "proteomics": "proteomics",

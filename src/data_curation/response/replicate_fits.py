@@ -7,7 +7,9 @@ equal ``native_sample``/``native_drug`` there). This module holds the two steps 
 * :func:`canonicalize`, in ``harmonize_response``, renames the keys to the canonical sample IDs
   (Cellosaurus accessions for cell lines) and PubChem CIDs. No collapsing happens: when several
   native identifiers map onto one canonical one, each keeps its rows, and
-  ``native_sample``/``native_drug`` tell them apart.
+  ``native_sample``/``native_drug`` tell them apart. The replicate hierarchy is renumbered per
+  canonical pair, since ``curate()`` numbers it per native pair: two native drugs of one compound
+  would otherwise share ``biological_replicate`` numbers for different cultures.
 * :func:`restrict`, in ``assemble_mudata`` and ``subsample_toy``, keeps the table aligned with a
   response modality's axes.
 
@@ -47,7 +49,58 @@ def canonicalize(table: pd.DataFrame, sample_map: pd.Series, drug_map: pd.Series
     out = table.loc[keep].copy()
     out[SAMPLE_INDEX_NAME] = pd.Categorical(samples[keep].astype(str).to_numpy())
     out[DRUG_COLUMN] = pd.Categorical(drugs[keep].astype(str).to_numpy())
-    return _without_unused_categories(out.reset_index(drop=True))
+    return _without_unused_categories(_renumber(out.reset_index(drop=True)))
+
+
+def _renumber(table: pd.DataFrame) -> pd.DataFrame:
+    """Number the replicate hierarchy per canonical pair, where ``curate()`` numbered it per native pair.
+
+    When several native identifiers map onto one canonical pair, their series would otherwise reuse the
+    same ``biological_replicate`` numbers for different cultures. A culture here is a ``culture`` label
+    of one native sample (two native samples are two cell stocks); a series without a ``culture`` label
+    is one culture per native pair, as ``curate()`` treats it. The numbering follows ``curate()``'s
+    rules, so a pair with a single native sample and drug keeps its numbers:
+
+    * ``biological_replicate`` is ``0..m-1`` over the pair's cultures, sorted by native sample and
+      ``culture`` (by native drug where unlabelled);
+    * ``technical_replicate`` is ``0..k-1`` over a culture's series, sorted by native drug and
+      ``series_key``;
+    * ``replicate`` is ``0..n-1`` per pair, series in the pooled fit first, then by biological and
+      technical replicate.
+    """
+    if table.empty:
+        return table
+    native_sample = table["native_sample"].astype(str)
+    native_drug = table["native_drug"].astype(str)
+    culture = table["culture"].astype("string").fillna("")
+    unlabelled = culture == ""
+    keys = pd.DataFrame(
+        {
+            "sample": table[SAMPLE_INDEX_NAME].astype(str),
+            "drug": table[DRUG_COLUMN].astype(str),
+            "native_sample": native_sample,
+            "culture": culture,
+            "culture_drug": native_drug.where(unlabelled, ""),
+            "native_drug": native_drug,
+            "series_key": table["series_key"].astype(str),
+            "pooled": ~table["in_pooled_fit"].astype(bool),
+        },
+        index=table.index,
+    )
+    pair = ["sample", "drug"]
+    culture_key = [*pair, "native_sample", "culture", "culture_drug"]
+    keys = keys.sort_values([*culture_key, "native_drug", "series_key"], kind="stable")
+    technical = keys.groupby(culture_key, sort=False).cumcount()
+    biological = (technical == 0).astype("int64").groupby([keys["sample"], keys["drug"]], sort=False).cumsum() - 1
+    keys["biological"], keys["technical"] = biological, technical
+    keys = keys.sort_values([*pair, "pooled", "biological", "technical"], kind="stable")
+    flat = keys.groupby(pair, sort=False).cumcount()
+
+    out = table.copy()
+    out["biological_replicate"] = biological.reindex(table.index).astype(table["biological_replicate"].dtype)
+    out["technical_replicate"] = technical.reindex(table.index).astype(table["technical_replicate"].dtype)
+    out["replicate"] = flat.reindex(table.index).astype(table["replicate"].dtype)
+    return out
 
 
 def restrict(table: pd.DataFrame, samples: pd.Index, drugs: pd.Index) -> pd.DataFrame:

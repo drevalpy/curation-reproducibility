@@ -39,7 +39,7 @@ stages:
       outs:
         - data/01_raw/transcriptomics/${item}/
 
-  # Cell Model Passports files (model list, gene annotation, mutations, CNV, proteomics)
+  # Cell Model Passports files (model list, RNA-seq, gene annotation, mutations, CNV, proteomics)
   # are identical for every CMP dataset, so they are downloaded once here and
   # read by every CMP process stage.
   download_cmp:
@@ -56,6 +56,7 @@ stages:
           - cell_model_passports
     outs:
       - data/01_raw/cmp/model_list/
+      - data/01_raw/cmp/rnaseq/
       - data/01_raw/cmp/gene_identifiers/
       - data/01_raw/cmp/mutations/
       - data/01_raw/cmp/cnv/
@@ -84,8 +85,8 @@ stages:
   # GEO with `data-curation omics download-shared gdsc` and are tracked by
   # data/01_raw/gdsc/<kind>.dvc (`dvc add`). See the `gdsc` block of config/sources.yaml.
 
-  # GDSC1/GDSC2: GDSC1000 RMA microarray expression, keyed by COSMIC ID.
-  process_transcriptomics_gdsc:
+  # GDSC1/GDSC2: the Cell Model Passports RNA-seq, keyed by SIDM ID.
+  process_transcriptomics_cmp:
     foreach: ${gdsc_omics_datasets}
     do:
       cmd: uv run data-curation omics process transcriptomics ${item}
@@ -96,7 +97,7 @@ stages:
         - src/data_curation/omics/transcriptomics/beataml.py
         - src/data_curation/omics/transcriptomics/bruna.py
         - src/data_curation/omics/transcriptomics/ccle.py
-        - src/data_curation/omics/transcriptomics/gdsc.py
+        - src/data_curation/omics/transcriptomics/cmp.py
         - src/data_curation/omics/transcriptomics/prism.py
         - src/data_curation/omics/transcriptomics/standard.py
         - src/data_curation/omics/__init__.py
@@ -110,13 +111,41 @@ stages:
         - src/data_curation/core/paths.py
         - src/data_curation/core/standard.py
         - data/01_raw/cmp/model_list/
+        - data/01_raw/cmp/rnaseq/
+      params:
+        - config/sources.yaml:
+            - datasets.${item}.omics
+      outs:
+        - data/02_omics/transcriptomics/${item}.h5ad
+
+  # GDSC1/GDSC2 also keep the GDSC1000 RMA microarray, keyed by COSMIC ID, as a second
+  # expression modality (gene_expression_microarray).
+  process_transcriptomics_microarray:
+    foreach: ${gdsc_omics_datasets}
+    do:
+      cmd: uv run data-curation omics process transcriptomics_microarray ${item}
+      deps:
+        - src/data_curation/omics/process_microarray.py
+        - src/data_curation/omics/gene_symbols.py
+        - src/data_curation/omics/samples.py
+        - src/data_curation/omics/transcriptomics/gdsc.py
+        - src/data_curation/omics/__init__.py
+        - src/data_curation/cell_lines/cellosaurus.py
+        - src/data_curation/cell_lines/download_model_list.py
+        - src/data_curation/cell_lines/native_ids.py
+        - src/data_curation/cell_lines/sidm_mapping.py
+        - src/data_curation/core/config.py
+        - src/data_curation/core/errors.py
+        - src/data_curation/core/layout.py
+        - src/data_curation/core/paths.py
+        - data/01_raw/cmp/model_list/
         - data/01_raw/cmp/gene_identifiers/
         - data/01_raw/gdsc/transcriptomics/
       params:
         - config/sources.yaml:
             - datasets.${item}.omics
       outs:
-        - data/02_omics/transcriptomics/${item}.h5ad
+        - data/02_omics/transcriptomics_microarray/${item}.h5ad
 
   # CCLE, CTRPv1/v2: the Broad's CCLE 2019 RNA-seq, keyed by CCLE name.
   process_transcriptomics_ccle:
@@ -130,7 +159,7 @@ stages:
         - src/data_curation/omics/transcriptomics/beataml.py
         - src/data_curation/omics/transcriptomics/bruna.py
         - src/data_curation/omics/transcriptomics/ccle.py
-        - src/data_curation/omics/transcriptomics/gdsc.py
+        - src/data_curation/omics/transcriptomics/cmp.py
         - src/data_curation/omics/transcriptomics/prism.py
         - src/data_curation/omics/transcriptomics/standard.py
         - src/data_curation/omics/__init__.py
@@ -167,7 +196,7 @@ stages:
         - src/data_curation/omics/transcriptomics/beataml.py
         - src/data_curation/omics/transcriptomics/bruna.py
         - src/data_curation/omics/transcriptomics/ccle.py
-        - src/data_curation/omics/transcriptomics/gdsc.py
+        - src/data_curation/omics/transcriptomics/cmp.py
         - src/data_curation/omics/transcriptomics/prism.py
         - src/data_curation/omics/transcriptomics/standard.py
         - src/data_curation/omics/__init__.py
@@ -350,7 +379,7 @@ stages:
         - data/06_samples/metadata/${item}.parquet
 
   assemble_mudata:
-    foreach: ${cmp_datasets}
+    foreach: ${ccle_omics_datasets}
     do:
       cmd: uv run data-curation assembly mudata ${item}
       deps:
@@ -368,6 +397,34 @@ stages:
         - data/06_samples/metadata/cmp.parquet
         - data/04_response/harmonized/${item}.h5ad
         - data/02_omics/transcriptomics/${item}.h5ad
+        - data/02_omics/mutations/${item}.h5ad
+        - data/02_omics/cnv/${item}.h5ad
+        - data/02_omics/proteomics/${item}.h5ad
+        - data/02_omics/methylation/${item}.h5ad
+      outs:
+        - data/07_assembled/${item}.h5mu
+
+  # GDSC1/GDSC2 add the microarray to the CMP datasets' modalities.
+  assemble_mudata_gdsc:
+    foreach: ${gdsc_omics_datasets}
+    do:
+      cmd: uv run data-curation assembly mudata ${item}
+      deps:
+        - src/data_curation/assembly/assemble_mudata.py
+        - src/data_curation/assembly/write.py
+        - src/data_curation/response/replicate_fits.py
+        - src/data_curation/cell_lines/cellosaurus.py
+        - src/data_curation/cell_lines/meta.py
+        - src/data_curation/cell_lines/sidm_mapping.py
+        - src/data_curation/core/config.py
+        - src/data_curation/core/errors.py
+        - src/data_curation/core/layout.py
+        - src/data_curation/core/standard.py
+        - data/03_drugs/ontology.parquet
+        - data/06_samples/metadata/cmp.parquet
+        - data/04_response/harmonized/${item}.h5ad
+        - data/02_omics/transcriptomics/${item}.h5ad
+        - data/02_omics/transcriptomics_microarray/${item}.h5ad
         - data/02_omics/mutations/${item}.h5ad
         - data/02_omics/cnv/${item}.h5ad
         - data/02_omics/proteomics/${item}.h5ad

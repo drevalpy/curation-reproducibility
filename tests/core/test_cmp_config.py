@@ -53,9 +53,21 @@ class TestOmicsSources:
         ("dataset", "source"),
         [("CCLE", "ccle"), ("CTRPv1", "ccle"), ("CTRPv2", "ccle"), ("GDSC1", "gdsc"), ("GDSC2", "gdsc")],
     )
-    def test_expression_and_methylation_come_from_the_screens_own_release(self, dataset: str, source: str) -> None:
-        assert config.omics_source(dataset, "transcriptomics") == source
+    def test_methylation_comes_from_the_screens_own_release(self, dataset: str, source: str) -> None:
         assert config.omics_source(dataset, "methylation") == source
+
+    @pytest.mark.parametrize("dataset", ["CCLE", "CTRPv1", "CTRPv2"])
+    def test_the_ccle_screens_take_the_ccle_rna_seq(self, dataset: str) -> None:
+        assert config.omics_source(dataset, "transcriptomics") == "ccle"
+        assert config.omics_source(dataset, "transcriptomics_microarray") is None
+
+    @pytest.mark.parametrize("dataset", ["GDSC1", "GDSC2"])
+    def test_gdsc_takes_the_cmp_rna_seq_and_keeps_its_microarray(self, dataset: str) -> None:
+        assert config.omics_source(dataset, "transcriptomics") == "cell_model_passports"
+        assert config.omics_source(dataset, "transcriptomics_microarray") == "gdsc"
+
+    def test_only_gdsc_has_the_microarray(self) -> None:
+        assert config.dataset_names("transcriptomics_microarray") == ["GDSC1", "GDSC2"]
 
     @pytest.mark.parametrize("dataset", ["CCLE", "CTRPv1", "CTRPv2", "GDSC1", "GDSC2"])
     @pytest.mark.parametrize("modality", ["mutations", "cnv", "proteomics"])

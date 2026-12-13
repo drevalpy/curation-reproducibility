@@ -65,7 +65,7 @@ SAMPLE_INDEX_NAME = "sample_id"
 
 #: Downloads of Cell Model Passports, each landing in ``CMP_RAW / <kind>``; the keys
 #: of the ``cell_model_passports`` block in ``config/sources.yaml``.
-CMP_KINDS = ("model_list", "gene_identifiers", "mutations", "cnv", "proteomics")
+CMP_KINDS = ("model_list", "rnaseq", "gene_identifiers", "mutations", "cnv", "proteomics")
 
 #: Shared omics sources (the top-level blocks of ``config/sources.yaml`` named in a
 #: dataset's ``omics`` mapping) -> (raw directory, the kinds it declares).
@@ -79,6 +79,7 @@ SHARED_SOURCES: dict[str, tuple[UPath, tuple[str, ...]]] = {
 MODALITY_DIRS = {
     "response": RESPONSE / "harmonized",
     "transcriptomics": OMICS / "transcriptomics",
+    "transcriptomics_microarray": OMICS / "transcriptomics_microarray",
     "mutations": OMICS / "mutations",
     "cnv": OMICS / "cnv",
     "proteomics": OMICS / "proteomics",

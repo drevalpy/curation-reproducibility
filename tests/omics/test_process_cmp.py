@@ -15,6 +15,7 @@ from data_curation.core.errors import CurationError
 from data_curation.omics import (
     process_cnv,
     process_methylation,
+    process_microarray,
     process_mutations,
     process_proteomics,
     process_transcriptomics,
@@ -142,19 +143,22 @@ class TestProteomics:
 
 
 class TestTranscriptomics:
-    @pytest.mark.parametrize(("dataset", "source"), [("GDSC1", "gdsc"), ("CTRPv2", "ccle")])
-    def test_a_dataset_reads_its_shared_source(self, workdir, monkeypatch, dataset, source) -> None:
+    @pytest.mark.parametrize(
+        ("dataset", "source", "kind"),
+        [("GDSC1", "cell_model_passports", "rnaseq"), ("CTRPv2", "ccle", "transcriptomics")],
+    )
+    def test_a_dataset_reads_its_shared_source(self, workdir, monkeypatch, dataset, source, kind) -> None:
         seen: list[UPath] = []
 
         def fake(raw_dir: UPath, model_list: UPath) -> ad.AnnData:
             seen.append(raw_dir)
             return ad.AnnData(X=np.ones((1, 1), dtype=np.float32))
 
-        monkeypatch.setitem(process_transcriptomics.SHARED_PROCESSORS, source, fake)
+        monkeypatch.setitem(process_transcriptomics.SHARED_PROCESSORS, source, (kind, fake))
 
         process_transcriptomics.main(dataset)
 
-        assert seen == [layout.source_raw(source, "transcriptomics")]
+        assert seen == [layout.source_raw(source, kind)]
         assert layout.omics("transcriptomics", dataset).exists()
 
     def test_another_dataset_reads_its_own_raw_directory(self, workdir, monkeypatch) -> None:
@@ -201,3 +205,24 @@ class TestMethylation:
     def test_a_dataset_without_methylation_is_rejected(self, workdir) -> None:
         with pytest.raises(CurationError, match="No methylation processor"):
             process_methylation.main("BeatAML2")
+
+
+class TestMicroarray:
+    def test_gdsc_reads_the_gdsc1000_array_into_its_own_modality(self, workdir, monkeypatch) -> None:
+        seen: list[UPath] = []
+
+        def fake(raw_dir: UPath, model_list: UPath) -> ad.AnnData:
+            seen.append(raw_dir)
+            return ad.AnnData(X=np.ones((1, 1), dtype=np.float32))
+
+        monkeypatch.setattr(process_microarray, "process_gdsc_transcriptomics", fake)
+
+        process_microarray.main("GDSC2")
+
+        assert seen == [layout.source_raw("gdsc", "transcriptomics")]
+        assert layout.omics("transcriptomics_microarray", "GDSC2").exists()
+        assert not layout.omics("transcriptomics", "GDSC2").exists()
+
+    def test_a_dataset_without_the_microarray_is_rejected(self, workdir) -> None:
+        with pytest.raises(CurationError, match="no transcriptomics_microarray"):
+            process_microarray.main("CTRPv2")
