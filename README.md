@@ -133,14 +133,17 @@ Every `.h5mu` indexes `obs` and every modality by `sample_id`:
 ## Omics sources
 
 As in drevalpy v1 ([preprocess_drp_data](https://github.com/daisybio/preprocess_drp_data)),
-expression and methylation come from each screen's own omics release, and
-mutations, CNV and proteomics from [Cell Model Passports](https://cellmodelpassports.sanger.ac.uk/downloads)
-for all five cell-line screens. `config/sources.yaml` pins every file; each dataset
-names its sources in its `omics` mapping.
+methylation comes from each screen's own omics release, and mutations, CNV and
+proteomics from [Cell Model Passports](https://cellmodelpassports.sanger.ac.uk/downloads)
+for all five cell-line screens. Gene expression is RNA-seq for every cell-line screen:
+the Broad's CCLE release for the CCLE screens, and the Cell Model Passports RNA-seq for
+GDSC1 and GDSC2, which also keep GDSC's own microarray as a second modality,
+`gene_expression_microarray`. `config/sources.yaml` pins every file; each dataset names
+its sources in its `omics` mapping.
 
 | Datasets | Gene expression | Methylation |
 | --- | --- | --- |
-| GDSC1, GDSC2 | GDSC1000 RMA-normalised microarray, log2 (`log2_rma`) | GDSC1000 Illumina 450K beta values per CpG island |
+| GDSC1, GDSC2 | Cell Model Passports RNA-seq (`rnaseq_merged`, Sanger and Broad lines), log2(TPM+1), RSEM expected counts as a layer; `gene_expression_microarray`: GDSC1000 RMA-normalised microarray, log2 (`log2_rma`) | GDSC1000 Illumina 450K beta values per CpG island |
 | CCLE, CTRPv1, CTRPv2 | CCLE 2019 RNA-seq (Broad), log2(TPM+1), read counts as a layer | CCLE 2019 RRBS beta values of the TSS CpG clusters |
 | PRISM_19Q4, PRISM_20Q2 | DepMap 19Q4 / 20Q2 `CCLE_expression.csv`, log2(TPM+1) | as CCLE |
 | PDX_Bruna, BeatAML2 | their own release | none |
@@ -149,16 +152,18 @@ The two methylation platforms share one feature space, the GDSC CpG islands
 (`chr9:138852639-138853439`), which drevalpy's `methylation_intersection` gene
 list names. Each island takes the CCLE cluster that overlaps it most, ties going
 to the higher coverage; clusters shorter than 200 bp or on chrX/chrY are dropped.
-Both expression releases predate many HGNC renames (`AARS` is now `AARS1`), so a
-gene whose own symbol is out of date takes the Cell Model Passports symbol of its
-Ensembl ID (CCLE) or HGNC accession (GDSC), from the pinned CMP gene annotation.
+The CCLE release and the GDSC microarray predate many HGNC renames (`AARS` is now
+`AARS1`), so a gene whose own symbol is out of date takes the Cell Model Passports
+symbol of its Ensembl ID (CCLE) or HGNC accession (GDSC), from the pinned CMP gene
+annotation; the CMP RNA-seq carries CMP's symbols already.
 This puts expression on the gene names of the CMP omics and of drevalpy's gene
 lists. CCLE also keeps the annotated genes its counts file lacks, with missing counts.
 
 Missing beta values are filled with 0.0, as in v1; `uns["missing_fraction"]` of the
-`methylation` modality records how many were. Gene expression is on different
-scales across GDSC (microarray) and the CCLE screens (RNA-seq), so cross-study
-models should standardize it per dataset.
+`methylation` modality records how many were. Gene expression is log2(TPM+1)
+in every cell-line screen, but from two quantifications (CMP's and the Broad's), so
+cross-study models should still standardize it per dataset. The microarray is on its
+own scale.
 
 ## Replicates
 
@@ -202,16 +207,25 @@ The columns of `replicate_fits`, in order:
 | `native_sample`, `native_drug` | the dataset's own identifiers |
 | `replicate`, `series_key` | the series' number within its pair and its label |
 | `screen`, `culture`, `plate`, `date` | the series' place in the hierarchy |
-| `biological_replicate`, `technical_replicate` | one number per culture of the pair, and one per series within its culture |
+| `biological_replicate`, `technical_replicate` | one number per culture of the pair, and one per series within its culture, numbered per canonical pair (below) |
 | `assay`, `duration_h`, `seeding_density` | the assay conditions |
 | `n_doses` | the number of distinct concentrations |
 | `in_pooled_fit` | whether the series entered the pooled fit of its pair |
 | `source` | `replicate` for its own fit. `pooled` if the pair has a single series, copied from the pooled curve. |
 | `status` | `fitted`, `fit_failed` or `too_few_doses` |
 | `pEC50` to `auc_error` | the curve metrics of the response modality, including the ranges and `cov_*`, NaN unless fitted (`min_concentration` and `max_concentration` are always set) |
+| `AUC_harmonized`, `AUC_harmonized_error` | the series' curve over its drug's harmonized range (below), so a series and its pooled curve share one range |
 | further columns | the dataset's per-series metadata |
 
 In this table `ic50_range` is text (`below`, `within`, `above`); the response layer holds its code.
+
+drevalpy/curate numbers `replicate`, `biological_replicate` and `technical_replicate` per
+native pair. Where several native IDs map onto one canonical pair (a compound GDSC screened
+under two drug IDs, a cell line listed twice), `harmonize_response` renumbers them per
+canonical pair with the same rules, so one `biological_replicate` is one culture: a
+`culture` label of one native sample, or a native pair where the dataset records no culture.
+Two native drugs tested on one culture are technical replicates of each other. Pairs of a
+single native sample and drug keep curate's numbers.
 
 ### Response layers
 
@@ -226,6 +240,18 @@ Besides `pEC50`, `EC50`, `IC50`, `LN_IC50` and the goodness-of-fit metrics, the
 | `pec50_error`, `slope_error`, `front_error`, `back_error` | the standard errors of the four curve parameters |
 | `cov_pec50_slope`, `cov_pec50_front`, `cov_pec50_back`, `cov_slope_front`, `cov_slope_back`, `cov_front_back` | the off-diagonal parameter covariances; the diagonal is the square of the `*_error` layers |
 | `n_series`, `n_cultures`, `n_plates`, `n_screens` | how many eligible series, and distinct cultures, plates and screens among them, each pooled curve was fitted from; NaN where the dataset records no such level |
+| `AUC_harmonized`, `AUC_harmonized_error` | the AUC of every curve of a drug over one range, and its delta-method standard error |
+
+`AUC` integrates each curve over its own tested range, and screens of one dataset test a
+drug over different ranges (only 5% of CTRPv2's drugs have a single range). `AUC_harmonized`
+integrates every curve of a drug from the median of its curves' `min_concentration` to the
+median of their `max_concentration`, recorded in the drug columns `auc_harmonized_low` and
+`auc_harmonized_high` (µM). For a drug tested over one range it equals `AUC`. A curve tested
+over a narrower range is extended along its fit, and its error grows with the extension.
+`harmonize_response` computes these fields from the stored fits, after the native drug IDs
+have collapsed onto PubChem CIDs, so the range is per PubChem drug and no curve is refitted
+(`drevalpy.data.add_harmonized_auc`). `drevalpy.data.concat` drops them, since each
+dataset's range is its own, and adds `AUC_shared` over a range every input tested.
 
 `harmonize_response` refuses curves without the `min_concentration` layer: they were
 fitted by an older drevalpy/curate and `fit_curves@<dataset>` has to be re-run.

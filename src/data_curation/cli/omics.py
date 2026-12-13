@@ -78,6 +78,8 @@ def process(
     match modality:
         case Modality.TRANSCRIPTOMICS:
             from data_curation.omics.process_transcriptomics import main
+        case Modality.TRANSCRIPTOMICS_MICROARRAY:
+            from data_curation.omics.process_microarray import main
         case Modality.MUTATIONS:
             from data_curation.omics.process_mutations import main
         case Modality.CNV:

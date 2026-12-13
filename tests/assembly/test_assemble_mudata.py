@@ -211,6 +211,18 @@ class TestMainReadsTheRightMetadata:
         assert var.loc["f0", "inchikey"] == "KEY"
         assert var.loc["f1", "inchikey"] != "KEY"
 
+    def test_the_microarray_is_its_own_expression_modality(self, workdir: Path) -> None:
+        self._write_meta(layout.cmp_sample_meta(), "CVCL_1", "Lung", cell_line=True)
+        self._write_response("GDSC2", "CVCL_1")
+        for key in ("transcriptomics", "transcriptomics_microarray"):
+            layout.modality(key, "GDSC2").parent.mkdir(parents=True, exist_ok=True)
+            _anndata(["CVCL_1"]).write_h5ad(str(layout.modality(key, "GDSC2")))
+
+        main("GDSC2")
+
+        mods = md.read_h5mu(str(layout.assembled("GDSC2"))).mod
+        assert {"gene_expression", "gene_expression_microarray"} <= set(mods)
+
     def test_a_constant_tissue_dataset_reads_its_own_table(self, workdir: Path) -> None:
         self._write_meta(layout.cmp_sample_meta(), "PDX1", "Lung", cell_line=True)
         self._write_meta(layout.sample_meta("PDX_Bruna"), "PDX1", "Breast", cell_line=False)

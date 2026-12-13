@@ -22,6 +22,7 @@ class Modality(StrEnum):
     """An omics modality, which is also its sources.yaml key and raw subdirectory."""
 
     TRANSCRIPTOMICS = "transcriptomics"
+    TRANSCRIPTOMICS_MICROARRAY = "transcriptomics_microarray"
     MUTATIONS = "mutations"
     CNV = "cnv"
     PROTEOMICS = "proteomics"

@@ -19,6 +19,7 @@ FAKE_CCLE = {
 
 FAKE_SOURCES = {
     "model_list": {"url": "https://x/model_list.csv", "known_hash": "sha256:aa", "fname": "model_list.csv"},
+    "rnaseq": {"url": "https://x/rnaseq.zip", "known_hash": "sha256:a1", "keep": ["*rsem_tpm*"]},
     "gene_identifiers": {"url": "https://x/genes.csv", "known_hash": "sha256:ab", "fname": "gene_identifiers.csv"},
     "mutations": {"url": "https://x/mutations.zip", "known_hash": "sha256:cc", "keep": ["*mutations_all*"]},
     "cnv": {"url": "https://x/cnv.zip", "known_hash": "sha256:dd", "keep": ["*gistic*"]},
@@ -103,7 +104,7 @@ class TestDownloadShared:
 class TestDownloadOmicsData:
     @pytest.mark.parametrize(
         ("key", "source"),
-        [("transcriptomics", "gdsc"), ("methylation", "gdsc"), ("mutations", "cell_model_passports")],
+        [("transcriptomics", "cell_model_passports"), ("methylation", "gdsc"), ("mutations", "cell_model_passports")],
     )
     def test_shared_omics_are_refused_per_dataset(self, key: str, source: str, tmp_dir: UPath) -> None:
         with pytest.raises(CurationError, match=f"download-shared {source}"):

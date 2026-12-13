@@ -15,6 +15,7 @@ LEAF_COMMANDS = [
     (["omics", "process", "mutations", "GDSC2"], "data_curation.omics.process_mutations"),
     (["omics", "process", "proteomics", "GDSC2"], "data_curation.omics.process_proteomics"),
     (["omics", "process", "transcriptomics", "GDSC2"], "data_curation.omics.process_transcriptomics"),
+    (["omics", "process", "transcriptomics_microarray", "GDSC2"], "data_curation.omics.process_microarray"),
     (["response", "prepare-viability", "GDSC2"], "data_curation.response.prepare_viability"),
     (["response", "fit-curves", "GDSC2"], "data_curation.response.fit_curves"),
     (["response", "harmonize", "GDSC2"], "data_curation.response.harmonize_response"),

@@ -1,4 +1,4 @@
-"""Tests for the GDSC and CCLE transcriptomics processors, which read each dataset's own expression files."""
+"""Tests for the GDSC, CCLE and Cell Model Passports transcriptomics processors."""
 
 import gzip
 
@@ -10,6 +10,7 @@ from upath import UPath
 from data_curation.core.errors import CurationError
 from data_curation.omics import COUNT_LAYER
 from data_curation.omics.transcriptomics.ccle import process_ccle_transcriptomics
+from data_curation.omics.transcriptomics.cmp import process_cmp_transcriptomics
 from data_curation.omics.transcriptomics.gdsc import process_gdsc_transcriptomics
 
 MODELS = [
@@ -309,3 +310,64 @@ class TestCcleSymbols:
         counts = np.asarray(adata.layers[COUNT_LAYER])
         assert counts[0, 0] == 7.0
         assert np.isnan(counts[0, 1])
+
+
+def _write_cmp(path: UPath, genes: list[str], samples: list[str], values: list[list[float | None]]) -> None:
+    """A CMP RNA-seq matrix: four header rows (SIDM, name, source, annotation names), genes x models below."""
+    annotations = ["", "", ""]
+    rows = [
+        [*annotations, *samples],
+        [*annotations, *(f"name{i}" for i in range(len(samples)))],
+        [*annotations, *(["Sanger"] * len(samples))],
+        ["gene_symbol", "ensembl_gene_id", "gene_id", *([""] * len(samples))],
+        *([gene, f"ENSG{i}", f"SIDG{i}", *row] for i, (gene, row) in enumerate(zip(genes, values, strict=True))),
+    ]
+    pd.DataFrame(rows).to_csv(str(path), index=False, header=False)
+
+
+class TestCmp:
+    @staticmethod
+    def _write(raw_dir: UPath, genes, samples, tpm, counts) -> None:
+        _write_cmp(raw_dir / "rnaseq_merged_rsem_tpm_20260323.csv", genes, samples, tpm)
+        _write_cmp(raw_dir / "rnaseq_merged_rsem_expected_count_20260323.csv", genes, samples, counts)
+
+    def test_x_is_the_files_log2_tpm_and_the_counts_layer_the_expected_counts(self, raw_dir, model_list) -> None:
+        self._write(
+            raw_dir, ["TP53", "KRAS"], ["SIDM00001", "SIDM00002"], [[1.5, 2.5], [3.0, 4.0]], [[10, 20], [30, 40]]
+        )
+
+        adata = process_cmp_transcriptomics(raw_dir, model_list)
+
+        assert list(adata.obs_names) == ["CVCL_0023", "CVCL_1870"]
+        assert list(adata.var_names) == ["TP53", "KRAS"]
+        assert adata.var_names.name == "gene_symbol"
+        assert np.asarray(adata.X).tolist() == [[1.5, 3.0], [2.5, 4.0]]
+        assert np.asarray(adata.layers[COUNT_LAYER]).tolist() == [[10, 30], [20, 40]]
+        assert adata.uns["expression_unit"] == "log2_tpm_plus_1"
+        assert adata.uns["layer_units"] == {COUNT_LAYER: "rsem_expected_count"}
+
+    def test_models_without_an_accession_are_dropped(self, raw_dir, model_list) -> None:
+        self._write(raw_dir, ["TP53"], ["SIDM00001", "SIDM99999"], [[1.0, 2.0]], [[1, 2]])
+
+        assert list(process_cmp_transcriptomics(raw_dir, model_list).obs_names) == ["CVCL_0023"]
+
+    def test_a_gene_missing_a_value_in_either_matrix_is_dropped(self, raw_dir, model_list) -> None:
+        tpm = [[1.0, 2.0], [None, 3.0], [4.0, 5.0]]
+        counts = [[1, 2], [3, 4], [5, None]]
+        self._write(raw_dir, ["TP53", "KRAS", "EGFR"], ["SIDM00001", "SIDM00002"], tpm, counts)
+
+        assert list(process_cmp_transcriptomics(raw_dir, model_list).var_names) == ["TP53"]
+
+    def test_matrices_on_different_genes_are_rejected(self, raw_dir, model_list) -> None:
+        _write_cmp(raw_dir / "rnaseq_rsem_tpm.csv", ["TP53"], ["SIDM00001"], [[1.0]])
+        _write_cmp(raw_dir / "rnaseq_expected_count.csv", ["KRAS"], ["SIDM00001"], [[1.0]])
+
+        with pytest.raises(CurationError, match="do not share the same genes"):
+            process_cmp_transcriptomics(raw_dir, model_list)
+
+    def test_a_file_without_sidm_columns_is_rejected(self, raw_dir, model_list) -> None:
+        _write_cmp(raw_dir / "rnaseq_rsem_tpm.csv", ["TP53"], ["A549"], [[1.0]])
+        _write_cmp(raw_dir / "rnaseq_expected_count.csv", ["TP53"], ["A549"], [[1.0]])
+
+        with pytest.raises(CurationError, match="no SIDM column"):
+            process_cmp_transcriptomics(raw_dir, model_list)
