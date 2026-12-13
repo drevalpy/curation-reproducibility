@@ -18,6 +18,7 @@ import logging
 import anndata as ad
 import numpy as np
 import pandas as pd
+from drevalpy.data import add_harmonized_auc
 from upath import UPath
 
 from data_curation.cell_lines.download_model_list import cmp_model_list_path
@@ -78,8 +79,10 @@ def harmonize(
     Returns:
         The metrics keyed by sample ID (Cellosaurus accession for cell lines) and
         PubChem CID, with ``canonical_smiles`` attached, ``cell_line_name`` for
-        the cell-line datasets, and the re-keyed replicate-fits table. ``X`` still
-        holds :data:`CURVES_X_COLUMN`; :func:`use_as_x` changes that.
+        the cell-line datasets, and the re-keyed replicate-fits table. ``AUC_harmonized``,
+        its error and its bounds are computed over the canonical drugs
+        (:func:`drevalpy.data.add_harmonized_auc`). ``X`` still holds
+        :data:`CURVES_X_COLUMN`; :func:`use_as_x` changes that.
 
     Raises:
         CurationError: If the curves lack the ``min_concentration`` layer, i.e. an older
@@ -115,6 +118,8 @@ def harmonize(
     _annotate(subset, cell_line_names=identity.cell_line_names, drug_mapping=drug_mapping)
     if table is not None:
         subset.uns[KEY] = _canonical_table(table, identity.canonical, drug_identity)
+    # The ranges are per canonical drug, so the native IDs a drug collapsed from share one range.
+    add_harmonized_auc(subset)
     return subset
 
 

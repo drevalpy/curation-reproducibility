@@ -34,15 +34,26 @@ DRUG_MAPPING = pd.DataFrame(
 )
 
 
+#: The curve parameters besides pEC50 (in ``X``) that the harmonized AUC integrates.
+CURVE_SHAPE = {"slope": 1.0, "front": 1.0, "back": 0.1}
+
+
 def _curves(
     obs_names: list[str],
     var_names: list[str],
     x: list[list[float]],
     *,
     signal_quality: list[list[float]] | None = None,
+    ranges: tuple[list[list[float]], list[list[float]]] | None = None,
 ) -> ad.AnnData:
+    shape = (len(obs_names), len(var_names))
     # ``min_concentration`` is what marks curves fitted by the current drevalpy/curate.
-    layers = {"min_concentration": np.full((len(obs_names), len(var_names)), 0.001, dtype=np.float32)}
+    low, high = ranges if ranges is not None else (np.full(shape, 0.001), np.full(shape, 10.0))
+    layers = {
+        "min_concentration": np.asarray(low, dtype=np.float32),
+        "max_concentration": np.asarray(high, dtype=np.float32),
+        **{name: np.full(shape, value, dtype=np.float32) for name, value in CURVE_SHAPE.items()},
+    }
     if signal_quality is not None:
         layers["signal_quality"] = np.array(signal_quality, dtype=np.float32)
     return ad.AnnData(
@@ -297,11 +308,18 @@ def _replicate_table(pairs: list[tuple[str, str]]) -> pd.DataFrame:
             "pubchem_id": drugs,
             "native_sample": samples,
             "native_drug": drugs,
+            "replicate": np.zeros(len(pairs), dtype=np.int32),
+            "series_key": ["0"] * len(pairs),
+            "culture": ["day1"] * len(pairs),
+            "biological_replicate": np.zeros(len(pairs), dtype=np.int32),
+            "technical_replicate": np.zeros(len(pairs), dtype=np.int32),
+            "in_pooled_fit": [True] * len(pairs),
             "status": ["fitted"] * len(pairs),
             "pEC50": np.arange(len(pairs), dtype=np.float32),
         }
     )
-    return table.astype({column: "category" for column in ("sample_id", "pubchem_id", "native_sample", "native_drug")})
+    categorical = ("sample_id", "pubchem_id", "native_sample", "native_drug", "series_key", "culture")
+    return table.astype({column: "category" for column in categorical})
 
 
 class TestReplicateFits:
@@ -336,6 +354,38 @@ class TestReplicateFits:
         table = self._harmonize(raw_dir, curves).uns["replicate_fits"]
 
         assert table["sample_id"].astype(str).tolist() == ["CVCL_1870", "CVCL_0320"]
+
+    def test_the_harmonized_range_is_per_canonical_drug(self, raw_dir: UPath) -> None:
+        # Each sample keeps a different native's curve, tested over a different range.
+        curves = _curves(
+            ["SIDM00001", "SIDM00002"],
+            ["1001", "1002"],
+            [[6.0, 7.0], [6.5, 5.5]],
+            signal_quality=[[0.9, 0.1], [0.1, 0.9]],
+            ranges=([[0.01, 1.0], [1.0, 0.1]], [[10.0, 100.0], [100.0, 1000.0]]),
+        )
+        table = _replicate_table([("SIDM00001", "1001"), ("SIDM00001", "1002"), ("SIDM00002", "1002")])
+        table["pEC50"] = np.float32(6.0)
+        for name, value in CURVE_SHAPE.items():
+            table[name] = np.float32(value)
+        curves.uns["replicate_fits"] = table
+
+        result = self._harmonize(raw_dir, curves)
+
+        assert list(result.var_names) == ["31703"]
+        kept_low, kept_high = (
+            np.asarray(result.layers["min_concentration"]),
+            np.asarray(result.layers["max_concentration"]),
+        )
+        assert sorted(kept_low.ravel().tolist()) == pytest.approx([0.01, 0.1])
+        low, high = result.var["auc_harmonized_low"].iloc[0], result.var["auc_harmonized_high"].iloc[0]
+        assert (low, high) == pytest.approx((0.055, 505.0))
+        assert np.isfinite(np.asarray(result.layers["AUC_harmonized"])).all()
+        assert "AUC_harmonized_error" not in result.layers
+        rows = result.uns["replicate_fits"]["AUC_harmonized"].to_numpy()
+        assert np.isfinite(rows).all()
+        assert rows[0] == pytest.approx(rows[1])
+        assert sorted(kept_high.ravel().tolist()) == pytest.approx([10.0, 1000.0])
 
     def test_without_a_table_none_is_added(self, raw_dir: UPath) -> None:
         result = self._harmonize(raw_dir, _curves(["SIDM00001"], ["1001"], [[6.0]]))

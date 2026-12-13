@@ -98,6 +98,10 @@ def _fake_fit() -> None:
         var=pd.DataFrame(index=pd.Index(drugs)),
         layers={
             "min_concentration": np.full((2, 3), 0.001, dtype=np.float32),
+            "max_concentration": np.full((2, 3), 10.0, dtype=np.float32),
+            "slope": np.ones((2, 3), dtype=np.float32),
+            "front": np.ones((2, 3), dtype=np.float32),
+            "back": np.full((2, 3), 0.1, dtype=np.float32),
             "signal_quality": np.ones((2, 3), dtype=np.float32),
             "RMSE": np.zeros((2, 3), dtype=np.float32),
             "LN_IC50": np.full((2, 3), -1.0, dtype=np.float32),
