@@ -304,11 +304,17 @@ else:
 if name == "TOYv1":
     from drevalpy.components.featurizers.sample.gene_lists import GENE_LISTS_BY_VIEW, view_gene_union
 
+    from data_curation.core.config import processing_config
+    from data_curation.core.layout import assembled
+
+    # subsample_toy skips list genes its source lacks, so only genes the source holds must be kept.
+    source = md.read_h5mu(assembled(processing_config("toy")["source"]), backed="r")
     for view, adata in data.mod.items():
         if view in GENE_LISTS_BY_VIEW:
-            missing = set(view_gene_union(view)) - set(adata.var_names)
+            held = set(source.mod[view].var_names) if view in source.mod else set()
+            missing = (set(view_gene_union(view)) & held) - set(adata.var_names)
             if missing:
-                problems.append(f"{view}: {len(missing)} list genes missing")
+                problems.append(f"{view}: {len(missing)} list genes the source holds are missing")
     if data.n_obs != 32 or response is None or response.n_vars != 12:
         problems.append(f"expected 32 samples and 12 drugs, got {data.n_obs}")
 views = ", ".join(f"{view} {adata.n_obs}x{adata.n_vars}" for view, adata in data.mod.items())
