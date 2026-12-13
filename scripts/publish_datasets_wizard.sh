@@ -260,16 +260,16 @@ confirm "Is this the account you want to publish with?" || fail "Stopped: switch
 stage "Build"
 say "Brings every assembled file and TOYv1 up to date with DVC."
 say "Pending stages:"
-uv run --frozen dvc status assemble_mudata assemble_mudata_prism assemble_mudata_rna_only subsample_toy || true
+uv run --frozen dvc status assemble_mudata assemble_mudata_gdsc assemble_mudata_prism assemble_mudata_rna_only subsample_toy || true
 note "Missing files can be fetched with 'uv run --frozen dvc pull <stage>' instead of rebuilt."
 note "Rebuilding a fit stage takes hours; the repro below stops rather than fit unless you allow it."
 if confirm "Run 'dvc repro' for the assembly stages and subsample_toy now?"; then
-  uv run --frozen dvc repro assemble_mudata assemble_mudata_prism assemble_mudata_rna_only subsample_toy
+  uv run --frozen dvc repro assemble_mudata assemble_mudata_gdsc assemble_mudata_prism assemble_mudata_rna_only subsample_toy
 fi
 for ds in "${DATASETS[@]}"; do
   [[ -f "$ASSEMBLED/$ds.h5mu" ]] || fail "$ASSEMBLED/$ds.h5mu is missing."
 done
-uv run --frozen dvc status assemble_mudata assemble_mudata_prism assemble_mudata_rna_only subsample_toy
+uv run --frozen dvc status assemble_mudata assemble_mudata_gdsc assemble_mudata_prism assemble_mudata_rna_only subsample_toy
 confirm "Does DVC report everything up to date?" || fail "Stopped: bring the stages up to date first."
 
 # ── 4. Check ──────────────────────────────────────────────────────────────
