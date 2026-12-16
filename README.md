@@ -288,13 +288,41 @@ pseudo-ID, such as `GDSC_1195`, and the study's SMILES. The
 `check_drug_structures` stage fails if a drug ID has two SMILES or an InChIKey has
 two IDs.
 
+Two more kinds of records are one drug, and `resolve_drug_structures` merges them
+(`drugs/identity.py`); `identity_rule` in `structures.parquet` records why a drug ID
+moved:
+
+- **Salts.** A salt moves onto its free base (`Afuresertib hydrochloride` onto
+  afuresertib). Only inert counter-ions and solvents are stripped (chloride, mesylate,
+  phosphate, sodium, water, ...); a metal or a second drug never is. The datasets dose in
+  µM, so the counter-ion changes nothing.
+- **One name.** Records of one skeleton, ignoring stereo and tautomerism, that the
+  datasets call by the same name are one drug, under the record PubChem resolves the name
+  to: CTRP's SN-38 drawn without stereo, the keto and enol records of PAC-1.
+- **Missing stereo.** A record that leaves stereo undefined where another record of the
+  same skeleton defines it moves onto that record if PubChem resolves the dataset's name
+  to it. If the name resolves to the undefined record itself, the two are different drugs:
+  `1-methyl-DL-tryptophan` stays apart from indoximod, norgestrel from levonorgestrel.
+
+A pair of records of one skeleton that neither rule decides fails the stage; decide it
+in `drugs/mapping/equivalences.py` (racemic nutlin-3 and nutlin-3a, for example, stay
+two drugs). The name lookups are cached in `data/03_drugs/pubchem_names_cache.json`.
+
 PRISM lists several registered structures per compound. PRISM drugs are looked up
 by name first. The structures confirm the name's CID or, if none matches, replace
 it.
 
-Fixed-ratio combinations in CTRPv2 (49) and PDX_Bruna (1) always keep a pseudo-ID.
-The columns `is_combination`, `n_components` and `component_pubchem_ids` describe
-them.
+Combinations in CTRPv2 (49 fixed-ratio mixtures), PDX_Bruna (1) and GDSC1 (the two
+BAY-MPS1 + paclitaxel arms) always keep a pseudo-ID. The columns `is_combination`,
+`n_components` and `component_pubchem_ids` describe them. A `+` inside an optical
+rotation, as in PRISM's `JQ1-(+)`, is not a combination.
+
+A curated override in `drugs/mapping/overrides.py` replaces the PubChem lookup of its
+name, so it also corrects wrong hits, such as PDX_Bruna's misspelled `Gemcitibine` or the
+CTRPv2 carboplatin SMILES that lacks its ammine ligands. A name PubChem does not know is
+retried as its bare NCI number (`123829` as `NSC123829`) and as the parts of a synonym
+list (`Brivanib, BMS-540215`). Names that state a concentration, such as GDSC's
+`Bleomycin (50 uM)`, stay apart from the compound.
 
 ### Drugs are annotated from public ontologies
 
@@ -302,15 +330,54 @@ The `var` of the `response` modality carries drug classes from these sources:
 
 | Source | Contributes | Version | License |
 | --- | --- | --- | --- |
-| [Probes & Drugs](https://www.probes-drugs.org/) | ChEMBL target classes, target gene, mechanism of action | 01.2026 | CC BY-SA 4.0 |
+| [Probes & Drugs](https://www.probes-drugs.org/) | curated primary target, its mechanism, Guide to Pharmacology target families | 01.2026 | CC BY-SA 4.0 |
+| [Drug Repurposing Hub](https://repo-hub.broadinstitute.org/repurposing) | mechanism-of-action class, targets | 2020-03-24 | non-commercial use only |
+| the datasets' compound tables (PRISM, CTRP, GDSC) | targets, PRISM's mechanism class, GDSC's pathway, target descriptions | as downloaded | as the dataset |
+| [HGNC](https://www.genenames.org/) | gene symbols for the datasets' target names (`RSK2` is `RPS6KA3`) | 2026-12-01 | CC0 |
+| `drugs/mapping/annotations.py` | targets and mechanism class of a few well-known compounds no source covers, each with its reference | | |
 | [ChEBI](https://www.ebi.ac.uk/chebi/) | therapeutic roles | rel252 | CC BY 4.0 |
 | [NCI Thesaurus](https://evs.nci.nih.gov/) | oncology drug classes | 26.07d | CC BY 4.0 |
-| [PubChem](https://pubchem.ncbi.nlm.nih.gov/) | CID cross-references | retrieved at build time | public domain |
+| [PubChem](https://pubchem.ncbi.nlm.nih.gov/) | synonyms, ChEBI and NCIt cross-references | retrieved at build time, cached | public domain |
 
 The grouping columns, from coarse to fine, are `drug_role`, `ncit_branch`,
-`ncit_class`, `target_class_l1` to `target_class_l5` and `target_gene`. A value no
-source provides is the string `unknown`. About 42% of the 1143 drugs get a target
-class, and about 32% get a therapeutic role.
+`ncit_class`, `target_pathway`, `target_class_l1` to `target_class_l5`, `moa_class` and
+`target_gene`. A value no source provides is the string `unknown`. Of the 2304 drugs, 71% get a target
+class, 81% a target list, 73% a mechanism class and 42% a therapeutic role.
+
+`annotation_status` sums up what is known about a drug:
+
+| Value | Meaning | Drugs |
+| --- | --- | --- |
+| `annotated` | a target, mechanism class, therapeutic role or NCIt class | 2055 |
+| `dataset_text_only` | only a dataset's free-text target or GDSC's pathway | 61 |
+| `undisclosed` | nothing, and known only by a screening code (a pseudo-ID, Broad ID or NSC number), so no public source can describe it | 90 |
+| `unannotated` | nothing, although the drug has a public name | 46 |
+| `combination` | a fixed-ratio mixture | 52 |
+
+Probes & Drugs' target wins where it has one. Otherwise `target_gene_all` lists the
+targets of the first of the Repurposing Hub, PRISM, CTRP and GDSC that names human
+genes. Their target names are resolved to HGNC symbols first: GDSC writes proteins
+(`RSK2`, `PI3Kalpha`, `SETD8`), and an alias that names a family (`HDAC`, `JNK`) resolves
+to nothing rather than to one member. `target_gene` is then set only if that list has a
+single gene, and `target_class_l1` to `l5` only as deep as all of its genes Probes &
+Drugs classifies agree.
+`target_source` names the source of the target columns and `annotation_source` every
+source that contributed. `target_class_l1` to `l5` are the Guide to Pharmacology
+families: the Probes & Drugs export heads them `ChEMBL [LEVEL n]`, and heads ChEMBL's
+own classification `GTOPDB`. Every drug is also looked up under its standardized parent,
+so a salt takes its free base's annotation, and a drug PubChem links to no NCIt concept
+is matched to one by name.
+
+`drug_name` prefers the datasets' names: PubChem's first synonym is kept only when a
+dataset uses it too or no dataset name is usable, so CAS numbers, registry IDs and
+other drugs' names give way to `AR-12` or `Y-27632`. Screening-library and vendor IDs
+(`NCI60_001048`, `CBKinase1_008869`, `orb1224165`), InChIKeys, SMILES strings and CAS
+index names count as identifiers, so a drug known only by a code is named by the
+dataset's Broad ID or NSC number instead. An INN from PubChem is not replaced
+by the development code a screen used. Two drug IDs never share a name; the one more
+datasets screen keeps it and the other gets its ID appended, `SN-38 (4014291)`. See
+`drugs/mapping/names.py` for the rule. PubChem's synonym lists are cached in
+`data/03_drugs/pubchem_synonyms_cache.json`, so a re-run names drugs the same way.
 
 If more than 5% of the PubChem lookups in a stage fail, the stage fails. The
 failures are written to `data/03_drugs/pubchem_failures.tsv` and to
@@ -319,8 +386,11 @@ failures are written to `data/03_drugs/pubchem_failures.tsv` and to
 ### Attribution
 
 Probes & Drugs is licensed CC BY-SA 4.0, so `ontology.parquet` and the `var`
-columns derived from it are share-alike. Keep this section when you redistribute
-those files.
+columns derived from it are share-alike. The Drug Repurposing Hub's data are provided
+for non-commercial use only, which extends to `moa_class` and the target columns where
+`target_source` is `RepurposingHub`; cite Corsello et al., Nat Med 2017,
+[doi:10.1038/nm.4306](https://doi.org/10.1038/nm.4306). Keep this section when you
+redistribute those files.
 
 ## Curate your own dataset
 
@@ -348,7 +418,7 @@ datasets:
       format: standard
       normalize: false # true if intensity is not yet relative to the controls
     drug_mapping:
-      cid_overrides: {} # name -> PubChem CID, used when the lookup finds nothing
+      cid_overrides: {} # name -> PubChem CID, used instead of the lookup
       no_lookup: [] # names that are never sent to PubChem, alone or in a combination
     transcriptomics:
       format: standard

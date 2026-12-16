@@ -7,6 +7,8 @@ import pandas as pd
 import pytest
 from upath import UPath
 
+from data_curation.core.errors import CurationError
+from data_curation.drugs import identity
 from data_curation.drugs import resolve_structures as rs
 from data_curation.drugs.ontology import pubchem
 
@@ -235,3 +237,76 @@ class TestLoadStudyStructures:
     def test_no_mapping_files_is_an_error(self, tmp_dir: UPath) -> None:
         with pytest.raises(FileNotFoundError):
             rs.load_study_structures(tmp_dir)
+
+
+class TestIdentities:
+    L_ALA_HCL = "C[C@H](N)C(=O)O.Cl"
+    L_KEY = "QNAYBMKLOCPYGJ-REOHCLBHSA-N"
+    KEY = "QNAYBMKLOCPYGJ-UHFFFAOYSA-N"
+
+    def test_a_salt_shares_its_free_bases_id_smiles_and_inchikey(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_dir: UPath
+    ) -> None:
+        records = {"1": (self.L_ALA_HCL, "SALTKEY-N"), "5950": (L_ALANINE, self.L_KEY)}
+        table = _resolve(_study(**{"1": "", "5950": ""}), monkeypatch, tmp_dir, records)
+        assert table.loc["1", ["canonical_id", "inchikey", "identity_rule"]].tolist() == ["5950", self.L_KEY, "salt"]
+        assert table.loc["1", "canonical_smiles"] == table.loc["5950", "canonical_smiles"]
+        assert table.loc["5950", "identity_rule"] == "own"
+
+    def _fetched(self) -> rs.Cache:
+        return {
+            "1": {"smiles": "CC(N)C(=O)O", "inchikey": self.KEY},
+            "5950": {"smiles": L_ALANINE, "inchikey": self.L_KEY},
+        }
+
+    def test_the_name_lookup_decides_a_stereo_pair(self, monkeypatch: pytest.MonkeyPatch, tmp_dir: UPath) -> None:
+        monkeypatch.setattr(rs, "CURATION", identity.Curation())
+        monkeypatch.setattr(rs, "fetch_name_cids", lambda names, _path: dict.fromkeys(names, "5950"))
+        monkeypatch.setattr(rs, "fetch_structures", lambda cids, _path: {cid: self._fetched()[cid] for cid in cids})
+        names = {"1": frozenset({"alanine"}), "5950": frozenset({"L-alanine"})}
+        result = rs.decide_identities(self._fetched(), names, tmp_dir / "names.json")
+        assert result.canonical["1"] == "5950"
+
+    def test_an_undecided_pair_fails_the_stage(self, monkeypatch: pytest.MonkeyPatch, tmp_dir: UPath) -> None:
+        monkeypatch.setattr(rs, "CURATION", identity.Curation())
+        monkeypatch.setattr(rs, "fetch_name_cids", lambda names, _path: dict.fromkeys(names))
+        monkeypatch.setattr(rs, "fetch_structures", lambda cids, _path: {})
+        names = {"1": frozenset({"compound a"}), "5950": frozenset({"compound b"})}
+        with pytest.raises(CurationError, match="equivalences.py"):
+            rs.decide_identities(self._fetched(), names, tmp_dir / "names.json")
+
+    def test_a_curated_entry_about_cids_not_built_here_is_ignored(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_dir: UPath
+    ) -> None:
+        monkeypatch.setattr(rs, "CURATION", identity.Curation(same={"1": "999"}))
+        monkeypatch.setattr(rs, "fetch_name_cids", lambda names, _path: dict.fromkeys(names, "5950"))
+        monkeypatch.setattr(rs, "fetch_structures", lambda cids, _path: {cid: self._fetched()[cid] for cid in cids})
+        names = {"1": frozenset({"alanine"}), "5950": frozenset({"L-alanine"})}
+        assert rs.decide_identities(self._fetched(), names, tmp_dir / "names.json").canonical["1"] == "5950"
+
+
+class TestNameLookup:
+    def test_the_first_cid_is_kept_a_miss_is_none_and_both_are_cached(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_dir: UPath
+    ) -> None:
+        urls: list[str] = []
+
+        def request(url: str, data: dict | None = None) -> dict:
+            urls.append(url)
+            return {"IdentifierList": {"CID": [5950, 7]}} if "alanine" in url else {}
+
+        monkeypatch.setattr(rs, "_request", request)
+        assert rs.fetch_name_cids(["L-alanine", "nothing"], tmp_dir / "names.json") == {
+            "L-alanine": "5950",
+            "nothing": None,
+        }
+        rs.fetch_name_cids(["L-alanine", "nothing"], tmp_dir / "names.json")
+        assert len(urls) == 2
+        assert urls[0].endswith("/compound/name/L-alanine/cids/JSON")
+
+
+class TestLoadStudyNames:
+    def test_names_are_collected_per_cid_and_pseudo_ids_left_out(self, tmp_dir: UPath) -> None:
+        frame = pd.DataFrame({"pubchem_id": ["1", "1", "GDSC_2"], "DRUG_NAME": ["a", "b", "c"]})
+        frame.to_parquet(str(tmp_dir / "A.parquet"))
+        assert rs.load_study_names(tmp_dir) == {"1": frozenset({"a", "b"})}

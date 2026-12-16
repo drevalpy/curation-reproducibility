@@ -88,16 +88,6 @@ def test_request_client_error_is_not_retried(monkeypatch: pytest.MonkeyPatch) ->
     assert len(calls) == 1
 
 
-def test_fetch_records_failed_batches_per_cid(monkeypatch: pytest.MonkeyPatch) -> None:
-    def failing(*_args: object, **_kwargs: object) -> dict:
-        raise pubchem.PubChemUnavailable("down")
-
-    monkeypatch.setattr(pubchem, "_request", failing)
-    failures: list[tuple[str, str]] = []
-    assert pubchem.fetch_cross_references(["1", "2"], failures) == {}
-    assert [query for query, _ in failures] == ["cross_reference:1", "cross_reference:2"]
-
-
 def test_budget_at_threshold_passes_and_writes_report(tmp_dir: UPath) -> None:
     report = tmp_dir / "out" / "pubchem_failures.tsv"
     pubchem.enforce_failure_budget([("name:a", "boom")], total=20, max_fraction=0.05, report_path=report)

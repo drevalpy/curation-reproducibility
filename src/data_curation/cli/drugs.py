@@ -17,6 +17,22 @@ def download_ontology() -> None:
     main()
 
 
+@app.command("download-repurposing-hub")
+def download_repurposing_hub() -> None:
+    """Download the pinned Drug Repurposing Hub release (mechanism classes and targets)."""
+    from data_curation.drugs.download_repurposing_hub import main
+
+    main()
+
+
+@app.command("download-hgnc")
+def download_hgnc() -> None:
+    """Download the pinned HGNC gene set (resolves the datasets' target names to gene symbols)."""
+    from data_curation.drugs.download_hgnc import main
+
+    main()
+
+
 @app.command("map")
 def map_drugs(dataset: Annotated[str, DATASET_ARGUMENT]) -> None:
     """Resolve a dataset's drug identifiers to PubChem CIDs (rate-limited)."""

@@ -33,6 +33,27 @@ drug_ontology:
   # pages through the annotations endpoint and records the retrieval date.
   ncit_heading: "NCI Thesaurus Code"
 
+# Broad Drug Repurposing Hub, release 2020-03-24: mechanism-of-action classes and HGNC
+# targets per compound. The file header restricts the data to non-commercial use, and
+# the ontology columns it fills (moa_class, and targets where Probes & Drugs has none)
+# inherit that restriction. Cite Corsello et al., Nat Med 2017, doi:10.1038/nm.4306.
+repurposing_hub:
+  files:
+    - url: "https://s3.amazonaws.com/data.clue.io/repurposing/downloads/repurposing_drugs_20200324.txt"
+      fname: "repurposing_drugs.txt"
+      known_hash: "sha256:9c3a08b9d4369fe4257dc9aa763d682fc5ef6b7dd0615534bb44f92b48bc287b"
+    - url: "https://s3.amazonaws.com/data.clue.io/repurposing/downloads/repurposing_samples_20200324.txt"
+      fname: "repurposing_samples.txt"
+      known_hash: "sha256:3324dfac93d19ceaeafbe7d9e466127709328777cb2f6c5a465740cd327088e9"
+
+# HGNC's complete gene set (CC0), a dated monthly archive: resolves the target names the
+# screening datasets write (RSK2, SETD8, PI3Kalpha) to approved gene symbols.
+hgnc:
+  files:
+    - url: "https://storage.googleapis.com/public-download-files/hgnc/archive/archive/monthly/tsv/hgnc_complete_set_2026-12-01.tsv"
+      fname: "hgnc_complete_set.tsv"
+      known_hash: "sha256:93072525b78fe9af096a1ce20faf94aaa2f82344ee45bf690bd7111cf8937d6f"
+
 # Omics downloads shared by several datasets, declared once per source. A dataset
 # names the source of each such modality in its `omics` mapping below, and
 # `data-curation omics download-shared <source>` fetches each file a single time

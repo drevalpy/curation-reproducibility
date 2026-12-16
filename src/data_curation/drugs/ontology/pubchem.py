@@ -1,11 +1,10 @@
 """PubChem REST helpers for drug ontology annotation.
 
-Two kinds of lookup are needed:
-
-- Per-compound cross references (preferred name, ChEBI ID) for the drugs in our
-  datasets. These are batched, since PubChem accepts many CIDs per request.
-- The complete PubChem -> NCI Thesaurus link table, which is only available by
-  paging through the PUG-View annotations endpoint.
+It holds the request helper the drug stages share (retries, 404 as "no record",
+permissive decoding), the PubChem failure budget, and the complete PubChem -> NCI
+Thesaurus link table, which is only available by paging through the PUG-View
+annotations endpoint. The per-compound synonym lists are fetched and cached by
+``synonyms.py``.
 
 Requests go through ``urllib`` rather than ``pubchempy`` because these are bulk
 endpoints that ``pubchempy`` does not wrap, and because some PubChem payloads
@@ -24,7 +23,6 @@ from pathlib import Path
 
 from upath import UPath
 
-from data_curation.cli._progress import track
 from data_curation.core.errors import CurationError
 
 logger = logging.getLogger(__name__)
@@ -32,8 +30,7 @@ logger = logging.getLogger(__name__)
 _PUG_REST = "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
 _PUG_VIEW = "https://pubchem.ncbi.nlm.nih.gov/rest/pug_view"
 
-# PubChem asks for no more than 5 requests/s; batching keeps the number of requests low.
-_SYNONYM_BATCH = 100
+# PubChem asks for no more than 5 requests/s.
 _REQUEST_DELAY = 0.25
 _MAX_ATTEMPTS = 4
 _RETRY_BACKOFF = 2.0
@@ -140,47 +137,6 @@ def _tsv_field(value: str) -> str:
 def _batched(items: list[str], size: int) -> list[list[str]]:
     """Split a list into consecutive chunks of at most ``size`` elements."""
     return [items[i : i + size] for i in range(0, len(items), size)]
-
-
-def fetch_cross_references(cids: list[str], failures: list[tuple[str, str]]) -> dict[str, dict[str, str]]:
-    """Look up the preferred name and ChEBI ID for each CID.
-
-    PubChem does not expose a dedicated cross-reference endpoint for ChEBI, but
-    ChEBI IDs are present in the synonym list, so they are recovered from there.
-
-    Args:
-        cids: Numeric PubChem CIDs as strings.
-        failures: Collects ``(query, reason)`` for every CID of a batch that fails after all retries;
-            those CIDs are missing from the result.
-
-    Returns:
-        Mapping of CID to a dict with ``name`` and ``chebi_id`` keys.
-    """
-    result: dict[str, dict[str, str]] = {}
-    batches = _batched(cids, _SYNONYM_BATCH)
-    for batch in track(batches, "Fetching PubChem cross references"):
-        try:
-            payload = _request(f"{_PUG_REST}/compound/cid/synonyms/JSON", {"cid": ",".join(batch)})
-        except PubChemUnavailable as exc:
-            failures.extend((f"cross_reference:{cid}", str(exc)) for cid in batch)
-            continue
-        result.update(_parse_cross_references(payload))
-        logger.debug("Resolved cross references for %d/%d CIDs", len(result), len(cids))
-        time.sleep(_REQUEST_DELAY)
-    return result
-
-
-def _parse_cross_references(payload: dict) -> dict[str, dict[str, str]]:
-    """Extract ``{cid: {name, chebi_id}}`` from one synonyms response."""
-    parsed: dict[str, dict[str, str]] = {}
-    for record in payload.get("InformationList", {}).get("Information", []):
-        synonyms = record.get("Synonym", [])
-        chebi = next((s for s in synonyms if s.upper().startswith("CHEBI")), "")
-        parsed[str(record["CID"])] = {
-            "name": synonyms[0] if synonyms else "",
-            "chebi_id": chebi,
-        }
-    return parsed
 
 
 def _ncit_codes(record: dict) -> list[str]:

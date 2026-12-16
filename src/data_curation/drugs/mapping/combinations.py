@@ -7,6 +7,11 @@ Two datasets encode combinations in the drug name itself:
 - PDX_Bruna: ``Olaparib(1495) + Temozolomide(1375)`` - plus-separated, with the
   dataset's own drug ID inline.
 
+A ``+`` inside an optical-rotation descriptor (PRISM's ``JQ1-(+)``, ``atenolol-(+/-)``)
+names a single stereoisomer or racemate, not a second compound, and is not a
+separator. GDSC1 names its two BAY-MPS1/paclitaxel arms without any separator
+(``BAY-MPS-combo-1 (paclitaxel 5 uM)``); those are listed in ``CURATED_COMPONENTS``.
+
 A combination has no single PubChem CID, so it must never be resolved to one.
 Some CTRPv2 combinations carry a mixture SMILES that PubChem happily matches to
 an unrelated single compound, which silently conflated three combinations with
@@ -37,6 +42,15 @@ _MIN_COMPONENTS = 2
 _RATIO_SUFFIX = re.compile(r"\s*\(\s*\d+(?:\.\d+)?\s*:\s*\d+(?:\.\d+)?[^()]*\)\s*$")
 # "Olaparib(1495)": an inline dataset drug ID is not part of the compound name.
 _INLINE_ID = re.compile(r"\(\s*\d+\s*\)")
+# "(+)", "(-)", "(+/-)", "(±)": optical rotation of a single compound, never a separator.
+_ROTATION = re.compile(r"\(\s*(?:\+\s*/\s*-|-\s*/\s*\+|[+\-±])\s*\)")
+
+#: Combinations whose name carries no separator, keyed by the exact source name, with their component names.
+#: GDSC1 screened BAY-MPS1 (its drug 1368) together with paclitaxel at two paclitaxel concentrations.
+CURATED_COMPONENTS: dict[str, tuple[str, ...]] = {
+    "BAY-MPS-combo-1 (paclitaxel 5 uM)": ("BAY-MPS1", "Paclitaxel"),
+    "BAY-MPS-combo 2 (paclitaxel 1 uM)": ("BAY-MPS1", "Paclitaxel"),
+}
 
 
 def split_components(drug_name: str) -> list[str]:
@@ -48,12 +62,20 @@ def split_components(drug_name: str) -> list[str]:
     Returns:
         The component names, or an empty list if the name is a single agent.
     """
+    curated = CURATED_COMPONENTS.get(str(drug_name).strip())
+    if curated:
+        return list(curated)
+
     base = _RATIO_SUFFIX.sub("", str(drug_name).strip())
-    separator = "+" if "+" in base else ":" if ":" in base else ""
+    # Blank out rotation descriptors (same length, so positions still line up) before looking for separators.
+    masked = _ROTATION.sub(lambda match: " " * len(match.group()), base)
+    separator = "+" if "+" in masked else ":" if ":" in masked else ""
     if not separator:
         return []
 
-    parts = [_INLINE_ID.sub("", part).strip() for part in base.split(separator)]
+    cuts = [index for index, char in enumerate(masked) if char == separator]
+    bounds = zip([-1, *cuts], [*cuts, len(base)], strict=True)
+    parts = [_INLINE_ID.sub("", base[start + 1 : end]).strip() for start, end in bounds]
     components = [part for part in parts if part]
     return components if len(components) >= _MIN_COMPONENTS else []
 

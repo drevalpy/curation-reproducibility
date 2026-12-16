@@ -150,6 +150,21 @@ def connectivity_key(mol: Chem.Mol) -> str:
     return _inchikey(standardize_parent(mol))[:_CONNECTIVITY_LENGTH]
 
 
+def parent_inchikey(smiles: str | None) -> str:
+    """Full InChIKey of a SMILES string's standardized parent (salt and solvent stripped, neutralized).
+
+    Used beyond PRISM: the drug annotation looks up a salt's parent compound in the classification sources.
+
+    Args:
+        smiles: A SMILES string, or None.
+
+    Returns:
+        The InChIKey, or "" when the SMILES is missing, invalid or has no InChI.
+    """
+    mol = _parse(smiles) if smiles else None
+    return _inchikey(standardize_parent(mol)) if mol is not None else ""
+
+
 def connectivity_key_from_smiles(smiles: str | None) -> str | None:
     """Connectivity key of a SMILES string, e.g. PubChem's connectivity SMILES for a CID.
 

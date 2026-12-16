@@ -10,14 +10,19 @@ settles both once, for the union of the drugs in ``data/03_drugs/mapping/``:
   writer, so the string does not depend on how PubChem happens to order atoms.
 * **Identity.** CIDs with the same InChIKey are one molecule; every one of them is
   remapped onto the lowest numeric CID of the group, and the group shares that CID's
-  SMILES.
+  SMILES. ``drugs/identity.py`` also merges a plain salt onto its free base and a record
+  drawn with less stereo onto the record PubChem gives the dataset's name, and
+  ``mapping/equivalences.py`` holds the decisions made by hand. A pair of records of one
+  skeleton that neither decides fails the stage, so a new dataset cannot add a duplicate
+  silently. ``identity_rule`` records which rule gave each drug ID its canonical ID.
 * **No CID.** Pseudo-IDs (``GDSC_<id>``, combinations, ...) and CIDs PubChem returns
   nothing for keep the study's SMILES, canonicalized if RDKit parses it and left
   unchanged otherwise (PRISM's comma-separated multi-structure strings do not parse).
 
-The raw PubChem responses are cached in ``pubchem_structures_cache.json`` (a persistent
-output, so DVC leaves it in place when the stage re-runs) and a re-run only asks for CIDs
-that are not cached yet. Delete a CID's entry to force a new lookup.
+The raw PubChem responses are cached in ``pubchem_structures_cache.json`` and the name
+lookups in ``pubchem_names_cache.json`` (persistent outputs, so DVC leaves them in place
+when the stage re-runs); a re-run only asks for what is not cached yet. Delete an entry to
+force a new lookup.
 
 A failing PubChem request aborts the stage rather than falling back to the study's SMILES:
 a silent fallback would make the table depend on whether PubChem was reachable.
@@ -26,6 +31,8 @@ a silent fallback would make the table depend on whether PubChem was reachable.
 import json
 import logging
 import time
+import urllib.parse
+from collections.abc import Iterable
 
 import pandas as pd
 from rdkit import Chem, rdBase
@@ -33,6 +40,9 @@ from upath import UPath
 
 from data_curation.cli._progress import track
 from data_curation.core import layout
+from data_curation.core.errors import CurationError
+from data_curation.drugs import identity
+from data_curation.drugs.mapping.equivalences import DISTINCT_DRUGS, SAME_DRUG
 from data_curation.drugs.ontology.pubchem import _PUG_REST, _batched, _request
 from data_curation.response.harmonize.structures import STRUCTURES_PATH
 
@@ -40,6 +50,10 @@ logger = logging.getLogger(__name__)
 
 #: Defined here rather than in ``core/layout.py``: every stage, the fits included, depends on that file.
 CACHE_PATH = layout.DRUGS / "pubchem_structures_cache.json"
+NAMES_CACHE_PATH = layout.DRUGS / "pubchem_names_cache.json"
+
+#: The hand-made decisions of ``mapping/equivalences.py``.
+CURATION = identity.Curation(SAME_DRUG, DISTINCT_DRUGS)
 
 #: One PubChem request per this many CIDs; the same size the InChIKey lookup uses.
 _BATCH = 150
@@ -52,6 +66,7 @@ _REQUEST_DELAY = 0.25
 _PROPERTIES = "SMILES,InChIKey"
 
 Cache = dict[str, dict[str, str] | None]
+NameCache = dict[str, str | None]
 
 
 def is_cid(drug_id: str) -> bool:
@@ -101,11 +116,29 @@ def load_study_structures(mapping_dir: UPath) -> pd.DataFrame:
     return first.rename("study_smiles").sort_index().reset_index()
 
 
-def _read_cache(path: UPath) -> Cache:
+def load_study_names(mapping_dir: UPath) -> dict[str, frozenset[str]]:
+    """Collect the names the datasets use for every CID in the mapping files.
+
+    Args:
+        mapping_dir: Directory of ``<dataset>.parquet`` drug mappings, with a ``DRUG_NAME`` column.
+
+    Returns:
+        ``{CID: names}``; pseudo-IDs are left out.
+    """
+    names: dict[str, set[str]] = {}
+    for path in sorted(mapping_dir.glob("*.parquet")):
+        frame = pd.read_parquet(str(path), columns=["pubchem_id", "DRUG_NAME"])
+        for drug_id, name in zip(frame["pubchem_id"].astype(str), frame["DRUG_NAME"], strict=True):
+            if is_cid(drug_id) and isinstance(name, str) and name.strip():
+                names.setdefault(drug_id, set()).add(name.strip())
+    return {drug_id: frozenset(found) for drug_id, found in names.items()}
+
+
+def _read_cache(path: UPath) -> dict:
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def _write_cache(path: UPath, cache: Cache) -> None:
+def _write_cache(path: UPath, cache: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cache, sort_keys=True, indent=0))
 
@@ -148,53 +181,131 @@ def fetch_structures(cids: list[str], cache_path: UPath) -> Cache:
     return {cid: cache[cid] for cid in cids}
 
 
-def _group_by_inchikey(structures: Cache) -> dict[str, str]:
-    """Map every CID that PubChem knows to the lowest CID sharing its InChIKey."""
-    groups: dict[str, list[int]] = {}
-    for cid, record in structures.items():
-        if record and record["inchikey"]:
-            groups.setdefault(record["inchikey"], []).append(int(cid))
-    return {str(cid): str(min(group)) for group in groups.values() for cid in group}
+def fetch_name_cids(names: Iterable[str], cache_path: UPath) -> NameCache:
+    """Look up the CID PubChem gives each name (its first hit), using and extending the cache.
+
+    Args:
+        names: Drug names as the datasets spell them.
+        cache_path: JSON file of previous answers, rewritten after every request.
+
+    Returns:
+        ``{name: CID}``, None where PubChem knows no compound of that name.
+
+    Raises:
+        PubChemUnavailable: If a request fails on every retry.
+    """
+    cache: NameCache = _read_cache(cache_path)
+    wanted = sorted(set(names))
+    for name in track([n for n in wanted if n not in cache], "Looking up drug names"):
+        payload = _request(f"{_PUG_REST}/compound/name/{urllib.parse.quote(name, safe='')}/cids/JSON")
+        cids = payload.get("IdentifierList", {}).get("CID", [])
+        cache[name] = str(cids[0]) if cids else None
+        _write_cache(cache_path, cache)
+        time.sleep(_REQUEST_DELAY)
+    return {name: cache[name] for name in wanted}
 
 
-def resolve_structures(study: pd.DataFrame, fetched: Cache) -> pd.DataFrame:
+def records_of(fetched: Cache, names: dict[str, frozenset[str]] | None = None) -> list[identity.Record]:
+    """The PubChem records of the CIDs in *fetched* that have one, with their dataset names."""
+    return [
+        identity.Record(cid, record["inchikey"], record["smiles"], (names or {}).get(cid, frozenset()))
+        for cid, record in fetched.items()
+        if record and record["inchikey"]
+    ]
+
+
+def decide_identities(fetched: Cache, names: dict[str, frozenset[str]], names_cache: UPath) -> identity.Identities:
+    """Decide the canonical CID of every record, looking up the names the stereo rule needs.
+
+    Args:
+        fetched: PubChem records of the CIDs in the mapping files.
+        names: Dataset names per CID, from :func:`load_study_names`.
+        names_cache: Cache of :func:`fetch_name_cids`.
+
+    Returns:
+        The identities.
+
+    Raises:
+        CurationError: If a pair of records is left undecided.
+    """
+    records = records_of(fetched, names)
+    salts = identity.assign_identities(records, {}, identity.Curation())
+    pairs = identity.stereo_pairs(records, salts.canonical)
+    name_cids = fetch_name_cids(identity.names_to_look_up(records, salts.canonical, pairs), names_cache)
+    targets = fetch_structures(sorted({cid for cid in name_cids.values() if cid}, key=int), CACHE_PATH)
+    keys = {cid: identity.group_key(record) for record in records_of(targets) for cid in [record.cid]}
+    name_targets = {name: keys.get(cid) if cid else None for name, cid in name_cids.items()}
+
+    result = identity.assign_identities(records, name_targets, _present(CURATION, set(fetched)))
+    if result.undecided:
+        listed = "; ".join(f"{a} / {b} ({reason})" for a, b, reason in result.undecided)
+        msg = (
+            f"{len(result.undecided)} pair(s) of drug records of one skeleton are undecided: {listed}. "
+            "Decide each in src/data_curation/drugs/mapping/equivalences.py."
+        )
+        raise CurationError(msg)
+    return result
+
+
+def _present(curation: identity.Curation, cids: set[str]) -> identity.Curation:
+    """The curated decisions about CIDs the mapping files hold; the others concern datasets not built here."""
+    return identity.Curation(
+        {cid: target for cid, target in curation.same.items() if {cid, target} <= cids},
+        frozenset(pair for pair in curation.distinct if pair <= cids),
+    )
+
+
+def resolve_structures(
+    study: pd.DataFrame, fetched: Cache, identities: identity.Identities | None = None
+) -> pd.DataFrame:
     """Build the structure table from the study SMILES and PubChem's records.
 
     Args:
         study: Output of :func:`load_study_structures`.
         fetched: Output of :func:`fetch_structures` for the CIDs in *study*.
+        identities: Output of :func:`decide_identities`; by default only identical InChIKeys and
+            salts are merged.
 
     Returns:
-        One row per source drug ID with ``pubchem_id``, ``canonical_id``, ``canonical_smiles``
-        and ``inchikey`` (empty without a PubChem record).
+        One row per source drug ID with ``pubchem_id``, ``canonical_id``, ``canonical_smiles``,
+        ``inchikey`` (empty without a PubChem record) and ``identity_rule``.
     """
-    lowest = _group_by_inchikey(fetched)
+    if identities is None:
+        identities = identity.assign_identities(records_of(fetched), {}, identity.Curation())
     smiles_of: dict[str, str] = {}
+    inchikey_of: dict[str, str] = {}
     for cid, record in fetched.items():
         if record:
-            smiles_of[cid] = canonicalize(record["smiles"])
+            smiles_of[cid], inchikey_of[cid] = canonicalize(record["smiles"]), record["inchikey"]
 
     rows = []
     for drug_id, study_smiles in zip(study["pubchem_id"], study["study_smiles"], strict=True):
         record = fetched.get(drug_id)
-        canonical_id = lowest.get(drug_id, drug_id)
+        canonical_id = identities.canonical.get(drug_id, drug_id)
+        rule = identities.rule.get(drug_id, identity.OWN)
         if record:
-            smiles, inchikey = smiles_of[canonical_id], record["inchikey"]
+            smiles, inchikey = smiles_of[canonical_id], inchikey_of[canonical_id]
         else:
             smiles, inchikey = canonicalize(study_smiles), ""
             if is_cid(drug_id):
                 logger.warning("PubChem has no record for CID %s; keeping the study SMILES", drug_id)
         rows.append(
-            {"pubchem_id": drug_id, "canonical_id": canonical_id, "canonical_smiles": smiles, "inchikey": inchikey}
+            {
+                "pubchem_id": drug_id,
+                "canonical_id": canonical_id,
+                "canonical_smiles": smiles,
+                "inchikey": inchikey,
+                "identity_rule": rule,
+            }
         )
     return pd.DataFrame(rows)
 
 
 def _log_remaps(table: pd.DataFrame) -> None:
     remapped = table[table["pubchem_id"] != table["canonical_id"]]
-    logger.info("%d of %d drug IDs remapped onto a lower CID with the same InChIKey", len(remapped), len(table))
+    logger.info("%d of %d drug IDs remapped onto another CID of the same drug", len(remapped), len(table))
     for row in remapped.itertuples():
-        logger.info("  %s -> %s (%s)", row.pubchem_id, row.canonical_id, row.inchikey)
+        logger.info("  %s -> %s (%s)", row.pubchem_id, row.canonical_id, row.identity_rule)
 
 
 def main() -> None:
@@ -204,7 +315,8 @@ def main() -> None:
     logger.info("%d distinct drug IDs, %d of them CIDs", len(study), len(cids))
 
     fetched = fetch_structures(sorted(cids, key=int), CACHE_PATH)
-    table = resolve_structures(study, fetched)
+    identities = decide_identities(fetched, load_study_names(layout.DRUG_MAPPING_DIR), NAMES_CACHE_PATH)
+    table = resolve_structures(study, fetched, identities)
     _log_remaps(table)
 
     STRUCTURES_PATH.parent.mkdir(parents=True, exist_ok=True)

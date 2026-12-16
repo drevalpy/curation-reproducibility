@@ -636,6 +636,10 @@ stages:
     cmd: uv run data-curation drugs resolve-structures
     deps:
       - src/data_curation/drugs/resolve_structures.py
+      - src/data_curation/drugs/identity.py
+      - src/data_curation/drugs/prism_structures.py
+      - src/data_curation/drugs/mapping/combinations.py
+      - src/data_curation/drugs/mapping/equivalences.py
       - src/data_curation/drugs/ontology/pubchem.py
       - src/data_curation/response/harmonize/structures.py
       - src/data_curation/core/errors.py
@@ -644,6 +648,8 @@ stages:
     outs:
       - data/03_drugs/structures.parquet
       - data/03_drugs/pubchem_structures_cache.json:
+          persist: true
+      - data/03_drugs/pubchem_names_cache.json:
           persist: true
 
   prepare_viability:
@@ -755,32 +761,94 @@ stages:
     outs:
       - data/01_raw/drug_ontology/
 
+  # Its own stage, so adding or bumping the Hub does not re-download the sources above
+  # or re-page PubChem's NCIt links.
+  download_repurposing_hub:
+    cmd: uv run data-curation drugs download-repurposing-hub
+    deps:
+      - src/data_curation/drugs/download_repurposing_hub.py
+      - src/data_curation/drugs/ontology/repurposing_hub.py
+      - src/data_curation/core/download.py
+      - src/data_curation/core/config.py
+      - src/data_curation/core/errors.py
+      - src/data_curation/core/layout.py
+    params:
+      - config/sources.yaml:
+          - repurposing_hub
+    outs:
+      - data/01_raw/repurposing_hub/
+
+  download_hgnc:
+    cmd: uv run data-curation drugs download-hgnc
+    deps:
+      - src/data_curation/drugs/download_hgnc.py
+      - src/data_curation/drugs/ontology/hgnc.py
+      - src/data_curation/core/download.py
+      - src/data_curation/core/config.py
+      - src/data_curation/core/errors.py
+      - src/data_curation/core/layout.py
+    params:
+      - config/sources.yaml:
+          - hgnc
+    outs:
+      - data/01_raw/hgnc/
+
   # Single global stage: the datasets overlap heavily, so every distinct drug is
-  # annotated once into a central dictionary rather than per dataset.
+  # annotated once into a central dictionary rather than per dataset. It also reads the
+  # compound tables of the raw response downloads, for the targets and mechanisms the
+  # datasets ship, and caches PubChem's synonym lists in a persistent output, which DVC
+  # leaves in place on re-runs.
   annotate_drugs:
     cmd: uv run data-curation drugs annotate
     deps:
       - src/data_curation/drugs/annotate_drugs.py
       - src/data_curation/drugs/ontology/pubchem.py
+      - src/data_curation/drugs/ontology/synonyms.py
       - src/data_curation/drugs/ontology/chebi.py
       - src/data_curation/drugs/ontology/ncit.py
       - src/data_curation/drugs/ontology/targets.py
+      - src/data_curation/drugs/ontology/native.py
+      - src/data_curation/drugs/ontology/repurposing_hub.py
+      - src/data_curation/drugs/ontology/hgnc.py
+      - src/data_curation/drugs/mapping/annotations.py
       - src/data_curation/drugs/mapping/combinations.py
       - src/data_curation/drugs/mapping/names.py
+      - src/data_curation/drugs/prism_structures.py
       - src/data_curation/response/harmonize/structures.py
       - src/data_curation/core/config.py
       - src/data_curation/core/errors.py
       - src/data_curation/core/layout.py
+      - src/data_curation/core/paths.py
       - data/01_raw/drug_ontology/
+      - data/01_raw/repurposing_hub/
+      - data/01_raw/hgnc/
+      - data/01_raw/response/CTRPv1/
+      - data/01_raw/response/CTRPv2/
+      - data/01_raw/response/GDSC1/
+      - data/01_raw/response/GDSC2/
+      - data/01_raw/response/PRISM_19Q4/
+      - data/01_raw/response/PRISM_20Q2/
       - data/03_drugs/mapping/
       - data/03_drugs/structures.parquet
     params:
       - config/processing.yaml:
           - pubchem.max_failure_fraction
+      - config/sources.yaml:
+          - datasets.CCLE.response.format
+          - datasets.CTRPv1.response.format
+          - datasets.CTRPv2.response.format
+          - datasets.GDSC1.response.format
+          - datasets.GDSC2.response.format
+          - datasets.PDX_Bruna.response.format
+          - datasets.BeatAML2.response.format
+          - datasets.PRISM_19Q4.response.format
+          - datasets.PRISM_20Q2.response.format
     outs:
       - data/03_drugs/ontology.parquet
       - data/03_drugs/pubchem_failures.tsv:
           cache: false
+      - data/03_drugs/pubchem_synonyms_cache.json:
+          persist: true
 
   # Guards the single-SMILES guarantee on the files that are delivered: reads only
   # mod/response/var of every assembled dataset.
