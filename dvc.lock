@@ -9088,8 +9088,8 @@ stages:
       size: 11918
     - path: src/data_curation/drugs/resolve_structures.py
       hash: md5
-      md5: 2e33243913894def4de8abb0df84b1d2
-      size: 14501
+      md5: a9740644ab8c80814170ff7316fa1b35
+      size: 14404
     - path: src/data_curation/response/harmonize/structures.py
       hash: md5
       md5: 460630f7b1e12d12363e8ae8ee41606f
