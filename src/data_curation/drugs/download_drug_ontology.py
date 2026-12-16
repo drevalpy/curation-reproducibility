@@ -2,8 +2,8 @@
 
 Retrieves three kinds of input into ``data/01_raw/drug_ontology/``:
 
-- Probes & Drugs compound and target exports, which carry the ChEMBL protein
-  family classification flattened into five levels.
+- Probes & Drugs compound and target exports, which carry the target family
+  classifications flattened into levels (see ``ontology/targets.py``).
 - ChEBI flat files, which provide the ``has_role`` and ``is_a`` relations.
 - The PubChem CID -> NCI Thesaurus link table, paged from PubChem and cached as
   JSON alongside its retrieval date, since PubChem offers no versioned URL.

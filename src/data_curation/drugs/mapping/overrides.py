@@ -1,8 +1,8 @@
-"""Curated PubChem CID overrides for drug names PubChem cannot resolve.
+"""Curated PubChem CIDs for drug names PubChem resolves wrongly or not at all.
 
 Established by manual review for drug names that carry vendor codes, typos, or synonyms
-that the PubChem name endpoint does not match. Applied before falling back to a
-dataset-prefixed pseudo-ID.
+that the PubChem name endpoint does not match, or matches to the wrong record. An override
+replaces the PubChem lookup for its name.
 
 Combination compounds are deliberately absent: they have no single CID and are
 left as pseudo-IDs.
@@ -10,14 +10,20 @@ left as pseudo-IDs.
 
 PDX_BRUNA_CID_OVERRIDES: dict[str, int] = {
     "GW843682X (AN-13)": 9826308,
+    "Gemcitibine": 60750,  # typo for gemcitabine; the name lookup lands on a stereoisomer (CID 66944285)
+}
+
+#: CTRPv2 is mapped by its SMILES, which the overrides replace.
+CTRPV2_CID_OVERRIDES: dict[str, int] = {
+    # The CTRP SMILES drops the two ammine ligands, and PubChem matches it to CID 2567.
+    "carboplatin": 426756,
 }
 
 #: Barretina et al. 2012 name their 24 compounds by development code as often as
-#: by generic name. Measured against PubChem's name endpoint, all 24 resolve
-#: without help, so this table is a pinned fallback for the day a lookup goes
-#: flaky rather than a set of corrections: without it a transient failure would
-#: silently bake a pseudo-ID into the output. Keys are the exact strings in
-#: table S11.
+#: by generic name. All 24 are pinned, so the mapping does not depend on PubChem's
+#: name endpoint. Two of them differ from what that endpoint returns: TKI258 resolves
+#: by name to dovitinib lactate hydrate (CID 135611162), and Nutlin-3 to CID 11433190
+#: rather than the CID 216345 that CTRP bundles. Keys are the exact strings in table S11.
 CCLE_CID_OVERRIDES: dict[str, int] = {
     "17-AAG": 6505803,  # Tanespimycin
     "AEW541": 11476171,  # NVP-AEW541

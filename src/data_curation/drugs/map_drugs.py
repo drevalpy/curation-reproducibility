@@ -1,10 +1,12 @@
 """Map drug identifiers to PubChem CIDs via the PubChem REST API.
 
 Supports GDSC (name-based lookup), CTRP (bundled CIDs for v1, SMILES-based
-lookup for v2), PDX_Bruna / BeatAML2 (name-based lookup with curated
-overrides) and the ``standard`` input format (given CIDs, then name lookup with
-the dataset's configured overrides). Drugs that cannot be resolved get a dataset-prefixed pseudo-ID so
-no measurements are silently dropped. PRISM is mapped by ``map_prism``, which
+lookup for v2), PDX_Bruna / BeatAML2 (name-based lookup) and the ``standard``
+input format (given CIDs, then name lookup). A curated override
+(``mapping/overrides.py``, or a standard dataset's ``drug_mapping.cid_overrides``)
+replaces the lookup for its name, so it can correct a wrong PubChem hit. Drugs
+that cannot be resolved get a dataset-prefixed pseudo-ID so no measurements are
+silently dropped. PRISM is mapped by ``map_prism``, which
 builds on this module's lookups.
 
 Combination therapies are recognised from their name and deliberately kept as
@@ -13,7 +15,9 @@ pseudo-IDs, with their components recorded separately; see
 """
 
 import functools
+import json
 import logging
+import re
 import time
 import urllib.error
 from collections.abc import Callable
@@ -31,6 +35,7 @@ from data_curation.drugs.mapping.combinations import annotate_combinations, is_c
 from data_curation.drugs.mapping.overrides import (
     BEATAML2_CID_OVERRIDES,
     CCLE_CID_OVERRIDES,
+    CTRPV2_CID_OVERRIDES,
     PDX_BRUNA_CID_OVERRIDES,
 )
 from data_curation.drugs.ontology.pubchem import enforce_failure_budget
@@ -52,11 +57,21 @@ _MAX_DRUGS_PER_CID = 4
 _GDSC_RAW_COLUMNS = frozenset({"TAG", "DRUG_ID"})
 
 # What a failed lookup can look like. A genuine "no match" is not among these:
-# pubchempy turns a 404 into an empty result. A 400 (BadRequestError) is PubChem
+# it is a 404 with PubChem's PUGREST.NotFound fault (see _is_no_match). A 400 (BadRequestError) is PubChem
 # rejecting the identifier itself, e.g. a PRISM SMILES field listing several
 # structures; the answer is as final as a 404, so it is "no match", not a failure.
 _LOOKUP_ERRORS = (pcp.PubChemPyError, urllib.error.URLError, OSError)
 _NOT_RETRYABLE = (pcp.MethodNotAllowedError, pcp.UnimplementedError)
+_NO_MATCH_FAULT = "PUGREST.NotFound"
+
+# GDSC2 and PDX_Bruna name some compounds by their bare NCI number ("123829"), which PubChem knows as "NSC123829".
+_NSC_NUMBER = re.compile(r"\d{3,7}")
+# A trailing optical-rotation descriptor ("Nutlin-3a (-)") restates the name's stereochemistry.
+_TRAILING_ROTATION = re.compile(r"\s*\(\s*[+\-±]\s*\)$")
+# "ascorbate (vitamin C)": a name with a synonym in parentheses.
+_PARENTHESISED = re.compile(r"^(?P<outer>[^()]+?)\s*\((?P<inner>[^()]+)\)$")
+# "Bleomycin (50 uM)": a concentration arm of a compound, which must stay apart from the compound itself.
+_CONCENTRATION = re.compile(r"\d\s*[unpm]M\b", re.IGNORECASE)
 
 
 class _LookupLog:
@@ -74,46 +89,65 @@ class _LookupLog:
 _LOOKUPS = _LookupLog()
 
 
+def _give_up(identifier: str, namespace: str, attempt: int, exc: Exception) -> bool:
+    """Record a failed attempt: back off and return False to retry, or log the failure and return True."""
+    if attempt == _MAX_ATTEMPTS or isinstance(exc, _NOT_RETRYABLE):
+        logger.warning("PubChem %s lookup for '%s' failed after %d attempt(s): %s", namespace, identifier, attempt, exc)
+        _LOOKUPS.failures.append((f"{namespace}:{identifier}", f"{type(exc).__name__}: {exc}"))
+        return True
+    logger.debug(
+        "PubChem %s lookup for '%s' failed (attempt %d/%d), retrying: %s",
+        namespace,
+        identifier,
+        attempt,
+        _MAX_ATTEMPTS,
+        exc,
+    )
+    time.sleep(_RETRY_BACKOFF * attempt)
+    return False
+
+
+def _get_compounds(identifier: str, namespace: str) -> list[pcp.Compound]:
+    """``pcp.get_compounds`` without its swallowing of 404s, so the caller can tell "no match" from an outage.
+
+    Raises:
+        pcp.NotFoundError: On any 404, with PubChem's fault code as ``msg``.
+    """
+    payload = json.loads(pcp.get(identifier, namespace, "compound", None, "JSON").decode())
+    return [pcp.Compound(record) for record in payload.get("PC_Compounds", [])]
+
+
+def _is_no_match(exc: pcp.NotFoundError) -> bool:
+    """Whether a 404 is PubChem's answer "no such compound" (``PUGREST.NotFound``).
+
+    While PubChem is unhealthy it also answers a bare ``404 Not Found`` without that fault code, for names it
+    knows (it did for Venetoclax and paclitaxel on 2026-12-16); that is a failed request to retry.
+    """
+    return str(exc.msg).startswith(_NO_MATCH_FAULT)
+
+
 def _lookup_pubchem(identifier: str, namespace: str = "name") -> tuple[int | None, str | None]:
     """Query PubChem for a compound, returning (CID, SMILES) or (None, None).
 
-    Transient failures (rate limiting, server busy, network errors) are retried
-    with a linear backoff. Without this, a flaky request silently degrades a
-    resolvable drug into a pseudo-ID that then gets baked into the output.
-    A genuine "no match" comes back as an empty result, not an exception, so it
-    is not retried. A lookup that still fails is recorded in ``_LOOKUPS`` and
-    answered with (None, None) so the drug keeps its pseudo-ID; ``main`` then
-    checks the failure budget.
+    Transient failures (rate limiting, server busy, network errors, a 404 without
+    PubChem's "not found" fault) are retried with a linear backoff. Without this, a
+    flaky request silently degrades a resolvable drug into a pseudo-ID that then
+    gets baked into the output. A genuine "no match" is not retried. A lookup that
+    still fails is recorded in ``_LOOKUPS`` and answered with (None, None) so the
+    drug keeps its pseudo-ID; ``main`` then checks the failure budget.
     """
     _LOOKUPS.total += 1
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         try:
-            compounds = pcp.get_compounds(identifier, namespace)
-        except pcp.NotFoundError:
-            return None, None
+            compounds = _get_compounds(identifier, namespace)
         except pcp.BadRequestError as exc:
             logger.info("PubChem rejected %s '%s': %s", namespace, identifier, exc)
             return None, None
         except _LOOKUP_ERRORS as exc:
-            if attempt == _MAX_ATTEMPTS or isinstance(exc, _NOT_RETRYABLE):
-                logger.warning(
-                    "PubChem %s lookup for '%s' failed after %d attempt(s): %s",
-                    namespace,
-                    identifier,
-                    attempt,
-                    exc,
-                )
-                _LOOKUPS.failures.append((f"{namespace}:{identifier}", f"{type(exc).__name__}: {exc}"))
+            if isinstance(exc, pcp.NotFoundError) and _is_no_match(exc):
                 return None, None
-            logger.debug(
-                "PubChem %s lookup for '%s' failed (attempt %d/%d), retrying: %s",
-                namespace,
-                identifier,
-                attempt,
-                _MAX_ATTEMPTS,
-                exc,
-            )
-            time.sleep(_RETRY_BACKOFF * attempt)
+            if _give_up(identifier, namespace, attempt, exc):
+                return None, None
             continue
 
         if compounds and compounds[0].cid:
@@ -123,8 +157,46 @@ def _lookup_pubchem(identifier: str, namespace: str = "name") -> tuple[int | Non
     return None, None
 
 
+def _code_first(part: str) -> tuple[bool, bool]:
+    """Sort key putting single-word development codes (``A-484954``) before descriptions."""
+    return " " in part, not any(char.isdigit() for char in part)
+
+
+def name_variants(drug_name: str) -> list[str]:
+    """Spellings of a source name to try when PubChem does not know the name itself.
+
+    Covers bare NCI numbers (``123829`` -> ``NSC123829``), a trailing rotation descriptor
+    (``Nutlin-3a (-)`` -> ``Nutlin-3a``), a synonym in parentheses (``ascorbate (vitamin C)``) and
+    comma-separated synonym lists (``Brivanib, BMS-540215``; ``eEF2K Inhibitor, A-484954``). Within a
+    list, single-word parts with a digit (development codes) are tried before descriptive ones. A name that states a
+    concentration (``Bleomycin (50 uM)``) has no variants: it is a separate screening arm of the compound.
+
+    Args:
+        drug_name: Drug name as it appears in the raw dataset.
+
+    Returns:
+        Distinct variants other than the name itself, in the order to try them.
+    """
+    name = drug_name.strip()
+    if _CONCENTRATION.search(name):
+        return []
+    variants: list[str] = []
+    if _NSC_NUMBER.fullmatch(name):
+        variants.append(f"NSC{name}")
+    stripped = _TRAILING_ROTATION.sub("", name)
+    if stripped != name:
+        variants.append(stripped)
+    match = _PARENTHESISED.match(stripped)
+    if match:
+        variants.extend([match["outer"].strip(), match["inner"].strip()])
+    if "," in stripped:
+        parts = [part.strip() for part in stripped.split(",") if part.strip()]
+        variants.extend(sorted(parts, key=_code_first))
+    return [variant for variant in dict.fromkeys(variants) if variant and variant != name]
+
+
 def _resolve_by_name(drug_name: str, synonyms: str) -> tuple[int | None, str | None]:
-    """Try to resolve a drug via name then synonyms.
+    """Try to resolve a drug via name, then synonyms, then the name's variants (``name_variants``).
 
     Combination names are refused: PubChem matches some of them to an unrelated
     single compound, which would conflate a mixture with a real drug.
@@ -138,13 +210,14 @@ def _resolve_by_name(drug_name: str, synonyms: str) -> tuple[int | None, str | N
     if cid is not None:
         return cid, smiles
 
-    for synonym in synonyms.replace(";", ",").split(","):
-        synonym = synonym.strip()
-        if not synonym:
+    candidates = [synonym.strip() for synonym in synonyms.replace(";", ",").split(",")]
+    for candidate in [*candidates, *name_variants(drug_name)]:
+        if not candidate:
             continue
         time.sleep(_REQUEST_DELAY)
-        cid, smiles = _lookup_pubchem(synonym)
+        cid, smiles = _lookup_pubchem(candidate)
         if cid is not None:
+            logger.debug("Resolved '%s' through '%s'", drug_name, candidate)
             return cid, smiles
 
     return None, None
@@ -229,7 +302,7 @@ def _map_ctrpv1(raw_dir: UPath) -> pd.DataFrame:
 
 
 def _map_ctrpv2(raw_dir: UPath) -> pd.DataFrame:
-    """Map CTRPv2 drugs via SMILES lookup, falling back to name lookup."""
+    """Map CTRPv2 drugs via SMILES lookup, falling back to name lookup; curated overrides come first."""
     compounds = pd.read_csv(str(find_file(raw_dir, "*meta.per_compound*")), sep="\t")
 
     results = []
@@ -238,10 +311,10 @@ def _map_ctrpv2(raw_dir: UPath) -> pd.DataFrame:
         drug_name = str(row["cpd_name"]).strip()
         smiles = str(row["cpd_smiles"]).strip() if pd.notna(row.get("cpd_smiles")) else ""
 
-        cid: int | None = None
+        cid: int | None = CTRPV2_CID_OVERRIDES.get(drug_name)
         # Combinations carry a "." mixture SMILES that PubChem sometimes matches to
         # a single compound, so skip the structure lookup for them entirely.
-        if smiles and not is_combination(drug_name):
+        if cid is None and smiles and not is_combination(drug_name):
             time.sleep(_REQUEST_DELAY)
             cid, _ = _lookup_pubchem(smiles, namespace="smiles")
 
@@ -263,7 +336,7 @@ def _map_by_names(
     Args:
         drug_names: Unique drug names as they appear in the raw response data.
         prefix: Prefix for pseudo-IDs of unresolvable drugs.
-        overrides: Curated name -> CID map applied when PubChem finds nothing.
+        overrides: Curated name -> CID map that replaces the lookup for its names.
 
     Returns:
         DataFrame with DRUG_ID, DRUG_NAME, pubchem_id and canonical_smiles columns.
@@ -278,20 +351,25 @@ def _map_by_names(
 
 
 def _resolve_with_override(drug_name: str, overrides: dict[str, int]) -> tuple[int | None, str | None]:
-    """Resolve a drug by name, falling back to a curated CID when PubChem finds nothing."""
-    cid, smiles = _resolve_by_name(drug_name, "")
-    if cid is None and drug_name in overrides:
+    """Resolve a drug by its curated CID if it has one, otherwise by name.
+
+    The override wins over the lookup so that it can correct a wrong PubChem hit (BeatAML2's
+    ``Axitinib (AG-013736)`` resolves by name to a stereo-undefined record of axitinib), not only fill a miss.
+    """
+    if drug_name in overrides:
         cid = overrides[drug_name]
+        time.sleep(_REQUEST_DELAY)
         _, smiles = _lookup_pubchem(str(cid), namespace="cid")
         logger.debug("Mapped '%s' -> CID %s (curated override)", drug_name, cid)
-    return cid, smiles
+        return cid, smiles
+    return _resolve_by_name(drug_name, "")
 
 
 def _map_ccle(raw_dir: UPath) -> pd.DataFrame:
-    """Map the 24 CCLE compounds by name, honouring the curated overrides.
+    """Map the 24 CCLE compounds through the curated override table.
 
     Barretina et al. name compounds by development code (``AZD6244``, ``TAE684``)
-    as often as by generic name, so most resolve only through the override table.
+    as often as by generic name, so every one of them is pinned in the override table.
     """
     from data_curation.response.prepare.ccle import DRUG_COLUMN, SUPPLEMENT_PATTERN, read_activity_table
 
@@ -346,7 +424,7 @@ def _map_standard(raw_dir: UPath, dataset: str) -> pd.DataFrame:
     """Map the drugs of a ``standard`` dataset from its ``drugs.parquet``.
 
     A given ``pubchem_id`` is used as is. Otherwise ``drug_name`` is looked up,
-    with ``drug_mapping.cid_overrides`` as the fallback, except for names listed
+    unless ``drug_mapping.cid_overrides`` pins its CID, except for names listed
     in ``drug_mapping.no_lookup``: those (in-house codes) are never sent to
     PubChem and keep a pseudo-ID. ``DRUG_ID`` is the native ``drug`` value the
     wells join on; pseudo-IDs are ``<dataset>_<drug>``.

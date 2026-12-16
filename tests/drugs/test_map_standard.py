@@ -87,7 +87,7 @@ def test_given_cid_without_smiles_fetches_structure(
     assert queries == [("cid", "5090"), ("name", "nothing")]
 
 
-def test_name_lookup_then_override(
+def test_override_replaces_the_name_lookup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, queries: list[tuple[str, str]]
 ) -> None:
     drugs = pd.DataFrame({"drug": ["d1", "d2", "d3"], "drug_name": ["aspirin", "code-9", "unknown"]})
@@ -95,10 +95,12 @@ def test_name_lookup_then_override(
 
     rows = _by_drug(_map(tmp_path))
 
-    assert rows["d1"] == {"DRUG_NAME": "aspirin", "pubchem_id": "2244", "canonical_smiles": "CC(=O)O"}
+    # aspirin resolves by name, but its override corrects the hit.
+    assert rows["d1"] == {"DRUG_NAME": "aspirin", "pubchem_id": "1", "canonical_smiles": "smiles-1"}
     assert rows["d2"] == {"DRUG_NAME": "code-9", "pubchem_id": "123", "canonical_smiles": "smiles-123"}
     assert rows["d3"]["pubchem_id"] == f"{DATASET}_d3"
-    assert ("cid", "1") not in queries
+    assert ("name", "aspirin") not in queries
+    assert ("name", "code-9") not in queries
 
 
 def test_drug_id_is_the_native_identifier(
