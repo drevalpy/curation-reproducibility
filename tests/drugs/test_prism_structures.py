@@ -234,3 +234,28 @@ def test_metal_complex_keeps_name_cid_when_unverifiable() -> None:
     result = fake.resolve("cisplatin", cisplatin)
     assert (result.cid, result.method) == (5702198, ps.NAME_UNVERIFIED)
     assert not any(kind == "inchikey" for kind, _ in fake.calls)
+
+
+def test_declares_racemate() -> None:
+    for name in ["atenolol-(+/-)", "hydroxytacrine-maleate-(r,s)", "rac-propranolol", "DL-TBOA", "x (±)", "y-(RS)"]:
+        assert ps.declares_racemate(name), name
+    for name in ["atenolol-(-)", "JQ1-(+)", "Ibrutinib", "Tracer", "DLK-IN-1", "(R)-carvedilol"]:
+        assert not ps.declares_racemate(name), name
+
+
+def test_racemate_name_resolved_by_flat_structure() -> None:
+    fake = _Fake(
+        names={"lactate-(+/-)": 107689},
+        connectivity={107689: _key(L_LACTIC)},
+        inchikeys={_full_key(FLAT_LACTIC): 612},
+    )
+    result = fake.resolve("lactate-(+/-)", FLAT_LACTIC)
+    assert (result.cid, result.method) == (612, ps.STRUCTURE)
+    assert "racemate" in result.note
+
+
+def test_racemate_name_keeps_name_cid_without_flat_structure() -> None:
+    fake = _Fake(names={"lactate-(+/-)": 612}, connectivity={612: _key(FLAT_LACTIC)}, inchikeys={})
+    assert fake.resolve("lactate-(+/-)", FLAT_LACTIC) == ps.Resolution(612, ps.NAME_VERIFIED)
+    stereo_only = _Fake(names={"lactate-(+/-)": 107689}, connectivity={107689: _key(L_LACTIC)})
+    assert stereo_only.resolve("lactate-(+/-)", L_LACTIC) == ps.Resolution(107689, ps.NAME_VERIFIED)
