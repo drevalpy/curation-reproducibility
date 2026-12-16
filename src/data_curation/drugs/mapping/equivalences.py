@@ -20,5 +20,7 @@ DISTINCT_DRUGS: frozenset[frozenset[str]] = frozenset(
         # Racemic nutlin-3 (CCLE pins it in mapping/overrides.py; CTRP draws it without stereo) and its active
         # enantiomer nutlin-3a, about twice as potent. PubChem resolves "nutlin-3" to nutlin-3a.
         frozenset({"216345", "11433190"}),
+        # PRISM screens racemic atenolol ("atenolol-(+/-)") and (S)-atenolol ("atenolol-(-)") as two compounds.
+        frozenset({"2249", "175540"}),
     }
 )

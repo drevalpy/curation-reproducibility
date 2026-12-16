@@ -10,6 +10,7 @@ Everything is pure except the three injected lookups, so the rule is testable wi
 """
 
 import logging
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache, reduce
@@ -34,6 +35,9 @@ _SPECIFIED_BOND_STEREO = (
     Chem.BondStereo.STEREOCIS,
     Chem.BondStereo.STEREOTRANS,
 )
+
+# "atenolol-(+/-)", "hydroxytacrine-maleate-(r,s)", "rac-...", "DL-...": the name declares a racemate.
+_RACEMATE = re.compile(r"\(\s*(?:\+\s*/\s*-|±|r\s*,\s*s|rs)\s*\)|\brac(?:emic)?\b|\bDL-", re.IGNORECASE)
 
 #: Resolution methods, in decreasing order of confidence.
 NAME_VERIFIED = "name_verified"
@@ -267,6 +271,30 @@ def _verified_by(
     return None
 
 
+def declares_racemate(name: str) -> bool:
+    """Whether a drug name says the compound is a racemate (``atenolol-(+/-)``, ``rac-...``, ``DL-...``)."""
+    return bool(_RACEMATE.search(name))
+
+
+def _racemate(
+    name: str,
+    name_cid: int | None,
+    structures: list[Structure],
+    lookup_inchikey: Callable[[str], int | None],
+) -> Resolution | None:
+    """Resolve a name that declares a racemate by its stereo-free structure, if one is registered and in PubChem.
+
+    PubChem matches some racemate names to one enantiomer (``atenolol-(+/-)`` to (R)-atenolol). The connectivity
+    check cannot see that, so the flat structure, which is what a racemate is drawn as, wins over the name.
+    """
+    if not declares_racemate(name):
+        return None
+    cid = _by_structure([s for s in structures if s.n_stereo == 0], lookup_inchikey)
+    if cid is None or cid == name_cid:
+        return None
+    return Resolution(cid, STRUCTURE, f"name declares a racemate; name CID {name_cid} replaced by the flat structure")
+
+
 def resolve_prism_drug(
     name: str,
     smiles_field: object,
@@ -278,7 +306,8 @@ def resolve_prism_drug(
 ) -> Resolution:
     """Resolve one PRISM drug to a PubChem CID.
 
-    The name CID wins when it agrees with a registered structure. Otherwise the most stereo-specific structure
+    A name that declares a racemate is resolved by its stereo-free structure first. Otherwise the name CID wins
+    when it agrees with a registered structure. Failing that, the most stereo-specific structure
     is looked up by InChIKey, then the remaining ones. A name CID that no structure could replace is kept but
     flagged. Metal complexes are never overridden by structure: PubChem draws them ionic and the registry
     covalent, so the comparison is unreliable.
@@ -303,6 +332,9 @@ def resolve_prism_drug(
     name_cid = lookup_name(name)
     if not structures:
         return Resolution(name_cid, NAME_ONLY if name_cid else UNRESOLVED, "no valid structure")
+    racemate = _racemate(name, name_cid, structures, lookup_inchikey)
+    if racemate is not None:
+        return racemate
 
     verified = _verified_by(name_cid, structures, cid_connectivity, cid_smiles) if name_cid is not None else None
     if verified:
