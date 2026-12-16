@@ -1378,8 +1378,8 @@ stages:
       size: 463583704
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/CTRPv1.h5ad
       hash: md5
       md5: 982ba96aaad474734ae565807479d662
@@ -1677,8 +1677,8 @@ stages:
       size: 463583704
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/CTRPv2.h5ad
       hash: md5
       md5: a4094ca6ff810b4e17964046fe91cc9a
@@ -2130,8 +2130,8 @@ stages:
       size: 116677336
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/BeatAML2.h5ad
       hash: md5
       md5: 29a12c90421a7156ef8f020a9dbd7740
@@ -2194,8 +2194,8 @@ stages:
       size: 3115656
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/PDX_Bruna.h5ad
       hash: md5
       md5: 7068f2dc0f92c8487a3a958a0258f8ef
@@ -2362,13 +2362,13 @@ stages:
       nfiles: 3
     - path: data/03_drugs/mapping/
       hash: md5
-      md5: 0a361d8baef65a916d7a0d771a5b917c.dir
-      size: 372043
+      md5: 9abd16b2b559977180b634780dbfd423.dir
+      size: 372047
       nfiles: 18
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -2435,8 +2435,8 @@ stages:
       size: 10251
     - path: src/data_curation/drugs/prism_structures.py
       hash: md5
-      md5: 60f3c3d2c886a6b465e2745ad5e32118
-      size: 11918
+      md5: 1a3acd0a8c370eed08072932b4e538e3
+      size: 13380
     - path: src/data_curation/response/harmonize/structures.py
       hash: md5
       md5: 460630f7b1e12d12363e8ae8ee41606f
@@ -2457,16 +2457,16 @@ stages:
     outs:
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/03_drugs/pubchem_failures.tsv
       hash: md5
       md5: 9dababb58db0cda0090c1dc650849077
       size: 13
     - path: data/03_drugs/pubchem_synonyms_cache.json
       hash: md5
-      md5: 32093a83f27aa09c6696cff7785623e2
-      size: 5654928
+      md5: ec12efffe9ef7a0df843b8f7588a79b3
+      size: 5666464
   subsample_toy:
     cmd: uv run data-curation assembly subsample-toy
     deps:
@@ -2790,8 +2790,8 @@ stages:
       size: 12136
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/PDX_Bruna.h5ad
       hash: md5
       md5: bc8306bd1c346d8298fe11d6ca9ae684
@@ -4241,8 +4241,8 @@ stages:
       size: 16687
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/BeatAML2.h5ad
       hash: md5
       md5: ed33c4058dc7585ef3105428687a08ee
@@ -4355,8 +4355,8 @@ stages:
       size: 6673
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/CCLE.h5ad
       hash: md5
       md5: 232fdcda90e98e2542bc26f2a3a29939
@@ -4468,8 +4468,8 @@ stages:
       size: 463583704
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/CCLE.h5ad
       hash: md5
       md5: 800dc992fc46db9176dc1b81f72a8d8d
@@ -4546,8 +4546,8 @@ stages:
       size: 27614
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/CTRPv1.h5ad
       hash: md5
       md5: 44669328876be0933551e9411a64f94b
@@ -4656,8 +4656,8 @@ stages:
       size: 39000
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/CTRPv2.h5ad
       hash: md5
       md5: 3617b6ca3108075422cf8087af9b422c
@@ -4768,8 +4768,8 @@ stages:
       size: 25089
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/GDSC1.h5ad
       hash: md5
       md5: 793d673c4c2a8ac146e4034aab3f7eb1
@@ -4933,8 +4933,8 @@ stages:
       size: 20571
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/GDSC2.h5ad
       hash: md5
       md5: 7bd4edbbe1f9329154f17a57e4d222e1
@@ -5618,12 +5618,12 @@ stages:
       nfiles: 3
     - path: data/03_drugs/mapping/PRISM_19Q4.parquet
       hash: md5
-      md5: cd2a26233ed761db9d751326b5528292
-      size: 110445
+      md5: 5bdf628aa5d3034f61ca21d3499d10b2
+      size: 110447
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/PRISM_19Q4.h5ad
       hash: md5
       md5: 969d734f036563c470704663f8b9465c
@@ -5714,7 +5714,7 @@ stages:
     outs:
     - path: data/04_response/harmonized/PRISM_19Q4.h5ad
       hash: md5
-      md5: abbe44ec84c8f8aa23c10710e46dc924
+      md5: cbe862d208c422034cc7ccbdb337e388
       size: 430641326
   download_response@PRISM_20Q2:
     cmd: uv run data-curation response download PRISM_20Q2
@@ -6007,12 +6007,12 @@ stages:
       nfiles: 3
     - path: data/03_drugs/mapping/PRISM_20Q2.parquet
       hash: md5
-      md5: 422de19281fa49fc4eb340ba23848151
-      size: 113711
+      md5: c41cf443b7567200b33a94089fed77d7
+      size: 113713
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
     - path: data/04_response/curves/PRISM_20Q2.h5ad
       hash: md5
       md5: 3534cfc4651aae0c2057738b76af1536
@@ -6103,7 +6103,7 @@ stages:
     outs:
     - path: data/04_response/harmonized/PRISM_20Q2.h5ad
       hash: md5
-      md5: b030e6cc81daad86ac5d11dcac336465
+      md5: 608ac76ce16c06e67dc5c3189a197fc1
       size: 539151168
   fit_curves_per_replicate@CCLE:
     cmd: uv run data-curation response fit-curves-per-replicate CCLE
@@ -8334,12 +8334,12 @@ stages:
       size: 4874687
     - path: data/07_assembled/PRISM_19Q4.h5mu
       hash: md5
-      md5: d251196643118c9c89bc48304043eb2f
-      size: 303031704
+      md5: 0f5e04cd89ac1be2238b4f4fb18d8029
+      size: 303038943
     - path: data/07_assembled/PRISM_20Q2.h5mu
       hash: md5
-      md5: 9392e8579035f7b5917df10c98435828
-      size: 359217554
+      md5: ecf0617302fcfb0456c69d7d85c2cb4b
+      size: 359225594
     - path: src/data_curation/core/config.py
       hash: md5
       md5: f3054d20d6d87ab7e782c0aeef252651
@@ -8382,7 +8382,7 @@ stages:
     outs:
     - path: data/08_reports/data_summary.html
       hash: md5
-      md5: b777980614214b28ff868392a835356c
+      md5: 728f96abb2d7a2ac614fdaa3199a2620
       size: 744978
   record_fit_libs:
     cmd: uv run data-curation response record-fit-libs
@@ -8561,11 +8561,11 @@ stages:
       size: 95467976
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/PRISM_19Q4.h5ad
       hash: md5
-      md5: abbe44ec84c8f8aa23c10710e46dc924
+      md5: cbe862d208c422034cc7ccbdb337e388
       size: 430641326
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
@@ -8614,8 +8614,8 @@ stages:
     outs:
     - path: data/07_assembled/PRISM_19Q4.h5mu
       hash: md5
-      md5: d251196643118c9c89bc48304043eb2f
-      size: 303031704
+      md5: 0f5e04cd89ac1be2238b4f4fb18d8029
+      size: 303038943
   assemble_mudata_prism@PRISM_20Q2:
     cmd: uv run data-curation assembly mudata PRISM_20Q2
     deps:
@@ -8629,11 +8629,11 @@ stages:
       size: 98685512
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/PRISM_20Q2.h5ad
       hash: md5
-      md5: b030e6cc81daad86ac5d11dcac336465
+      md5: 608ac76ce16c06e67dc5c3189a197fc1
       size: 539151168
     - path: data/06_samples/metadata/cmp.parquet
       hash: md5
@@ -8682,8 +8682,8 @@ stages:
     outs:
     - path: data/07_assembled/PRISM_20Q2.h5mu
       hash: md5
-      md5: 9392e8579035f7b5917df10c98435828
-      size: 359217554
+      md5: ecf0617302fcfb0456c69d7d85c2cb4b
+      size: 359225594
   map_drugs_PRISM_19Q4:
     cmd: uv run data-curation drugs map-prism PRISM_19Q4
     deps:
@@ -8734,8 +8734,8 @@ stages:
       size: 7185
     - path: src/data_curation/drugs/prism_structures.py
       hash: md5
-      md5: 60f3c3d2c886a6b465e2745ad5e32118
-      size: 11918
+      md5: 1a3acd0a8c370eed08072932b4e538e3
+      size: 13380
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
@@ -8772,8 +8772,8 @@ stages:
     outs:
     - path: data/03_drugs/mapping/PRISM_19Q4.parquet
       hash: md5
-      md5: cd2a26233ed761db9d751326b5528292
-      size: 110445
+      md5: 5bdf628aa5d3034f61ca21d3499d10b2
+      size: 110447
     - path: data/03_drugs/mapping/PRISM_19Q4_pubchem_failures.tsv
       hash: md5
       md5: 9dababb58db0cda0090c1dc650849077
@@ -8833,8 +8833,8 @@ stages:
       size: 7185
     - path: src/data_curation/drugs/prism_structures.py
       hash: md5
-      md5: 60f3c3d2c886a6b465e2745ad5e32118
-      size: 11918
+      md5: 1a3acd0a8c370eed08072932b4e538e3
+      size: 13380
     - path: src/data_curation/response/gdsc_tags.py
       hash: md5
       md5: c55e5d04c14a2ada0abf1cb31c996005
@@ -8873,8 +8873,8 @@ stages:
     outs:
     - path: data/03_drugs/mapping/PRISM_20Q2.parquet
       hash: md5
-      md5: 422de19281fa49fc4eb340ba23848151
-      size: 113711
+      md5: c41cf443b7567200b33a94089fed77d7
+      size: 113713
     - path: data/03_drugs/mapping/PRISM_20Q2_pubchem_failures.tsv
       hash: md5
       md5: 9dababb58db0cda0090c1dc650849077
@@ -9055,8 +9055,8 @@ stages:
     deps:
     - path: data/03_drugs/mapping/
       hash: md5
-      md5: 0a361d8baef65a916d7a0d771a5b917c.dir
-      size: 372043
+      md5: 9abd16b2b559977180b634780dbfd423.dir
+      size: 372047
       nfiles: 18
     - path: src/data_curation/core/errors.py
       hash: md5
@@ -9076,16 +9076,16 @@ stages:
       size: 7435
     - path: src/data_curation/drugs/mapping/equivalences.py
       hash: md5
-      md5: 00ef29ad663d9ec951d45d42f14789b2
-      size: 1251
+      md5: 81fe52dc6ba53feb5299adc7a188ad66
+      size: 1402
     - path: src/data_curation/drugs/ontology/pubchem.py
       hash: md5
       md5: 69208af1b101def152e16c0889d3ce94
       size: 7185
     - path: src/data_curation/drugs/prism_structures.py
       hash: md5
-      md5: 60f3c3d2c886a6b465e2745ad5e32118
-      size: 11918
+      md5: 1a3acd0a8c370eed08072932b4e538e3
+      size: 13380
     - path: src/data_curation/drugs/resolve_structures.py
       hash: md5
       md5: a9740644ab8c80814170ff7316fa1b35
@@ -9097,16 +9097,16 @@ stages:
     outs:
     - path: data/03_drugs/pubchem_names_cache.json
       hash: md5
-      md5: 85ba07e38d42e88ba725eef47dc6d2d4
-      size: 835
+      md5: b81598f58eb413a5fb7324d5ac514ab5
+      size: 859
     - path: data/03_drugs/pubchem_structures_cache.json
       hash: md5
-      md5: 97809923d7719b3b172d4b41d6615283
-      size: 295673
+      md5: c97fe5f7f43e9692b8e10f591c235e51
+      size: 295875
     - path: data/03_drugs/structures.parquet
       hash: md5
-      md5: 312b13e0c0cb227b4f8b5bb45c77b566
-      size: 155781
+      md5: a9f794eba2e22d7acfd7d36bbb9fe8d0
+      size: 155809
   check_drug_structures:
     cmd: uv run data-curation assembly check-drug-structures
     deps:
@@ -9140,12 +9140,12 @@ stages:
       size: 4874687
     - path: data/07_assembled/PRISM_19Q4.h5mu
       hash: md5
-      md5: d251196643118c9c89bc48304043eb2f
-      size: 303031704
+      md5: 0f5e04cd89ac1be2238b4f4fb18d8029
+      size: 303038943
     - path: data/07_assembled/PRISM_20Q2.h5mu
       hash: md5
-      md5: 9392e8579035f7b5917df10c98435828
-      size: 359217554
+      md5: ecf0617302fcfb0456c69d7d85c2cb4b
+      size: 359225594
     - path: data/07_assembled/TOYv1.h5mu
       hash: md5
       md5: a21ba280f2f7169c40329d798f330238
@@ -10787,8 +10787,8 @@ stages:
       size: 70964064
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/GDSC1.h5ad
       hash: md5
       md5: 4bf1bced7965b8e5baff4eb02954c685
@@ -10871,8 +10871,8 @@ stages:
       size: 70964064
     - path: data/03_drugs/ontology.parquet
       hash: md5
-      md5: 1ce572164971738887fa285f01efcbf7
-      size: 325508
+      md5: e008b39c4429e1a07c1ff245ee1a50bc
+      size: 325525
     - path: data/04_response/harmonized/GDSC2.h5ad
       hash: md5
       md5: ce98378b6068462eed7fa23ddc4e47ce
